@@ -999,9 +999,9 @@ step('T25', function(){
    本当の集め場へは送らない＝つなぐ試験は ZL.jsonp を作り物に差し替える
    ============================================================ */
 step('T26', function(){
-  var ZLx = window.ZL, r, i, k, a, old12 = [], keepZ = state.zukan, keepZl = state.zl, keepOn = state.zlOn;
+  var ZLx = window.ZL, r, i, k, a, ps, old12 = [], keepZ = state.zukan, keepZl = state.zl, keepOn = state.zlOn;
   var n44 = 0, nOther = 0, pages, total = 0, got = 0, slots, calls = [], realJsonp, ev, pop = 0;
-  ok('T26-0 共通の部品（ZL）が読みこまれている', !!(ZLx && ZLx.selfTest && ZLx.VERSION === 2));
+  ok('T26-0 共通の部品（ZL）が読みこまれている', !!(ZLx && ZLx.selfTest && ZLx.VERSION === 3));
   if (!ZLx) return;
   /* ZL の自己点検を取り込む（通信は しない 作り物の doc と 時計で動く） */
   r = ZLx.selfTest();
@@ -1091,7 +1091,16 @@ step('T26', function(){
     state.zukan = ['kabuto']; state.zl = { gen: 0, ids: ['kanabun'] };
     ok('T26-32 控えにある虫は色・ない虫は かげえ', zkGot('kanabun') && !zkGot('gengorou'));
     onZukanTap(zkIndexOf('kanabun'));
-    eq('T26-33 控えの虫を押すと「ほかの アプリで みつけたよ。」', txt('bugBigNote'), 'ほかの アプリで みつけたよ。');
+    ps = $('bugBigNote').getElementsByTagName('p');
+    ok('T26-33 控えの虫を押すと かいせつ3ぎょう＋「ほかの アプリで みつけたよ。」（v42）', ps.length === 4 && ps[0].textContent === '・' + ZLx.descOf('kanabun')[0] && ps[2].textContent === '・' + ZLx.descOf('kanabun')[2] && ps[3].textContent === 'ほかの アプリで みつけたよ。' && txt('bugBigName') === 'カナブン', ps.length + '・' + txt('bugBigNote'));
+    onZukanTap(zkIndexOf('kabutomushi'));
+    ps = $('bugBigNote').getElementsByTagName('p');
+    ok('T26-33b 自分で見つけた虫は かいせつ3ぎょうだけ（そのほか の かぶとむしも）', ps.length === 3 && ps[0].textContent === '・' + ZLx.descOf('kabutomushi')[0], ps.length + '・' + txt('bugBigNote'));
+    window.ZL = undefined; ZK_LIST = null;
+    onZukanTap(0);
+    ps = $('bugBigNote').getElementsByTagName('p');
+    ok('T26-33c ZL が無いときは 自前の note の 1ぎょう', ps.length === 1 && ps[0].textContent === ZUKAN[0].note, ps.length + '・' + txt('bugBigNote'));
+    window.ZL = ZLx; ZK_LIST = null;
     onZukanTap(zkIndexOf('gengorou'));
     ok('T26-34 まだの虫の大きな絵も 黒くする', $('bugBigImg').className === 'bugBig sil', $('bugBigImg').className);
     $('ovBug').className = 'ov';
