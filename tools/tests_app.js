@@ -331,7 +331,7 @@ step('T9b', function(){
   eq('T9-10 スタンプが1つ増える', state.stamps, 1);
   state.today.phase = 'zukan';
   render();
-  eq('T9-11 むしずかんの枠は12', nlen('zkGrid'), ZUKAN.length);
+  eq('T9-11 むしずかんの枠は1ページ12（v41＝54ひきを5ページ）', nlen('zkGrid'), 12);
   state.today.phase = 'night';
   nightDrawn = '';
   render();
@@ -990,6 +990,141 @@ step('T25', function(){
     window.setTimeout = immediate;
     window.clearTimeout = origClear;
     hideOverlays();
+  }
+});
+
+/* ============================================================
+   T26 ずかんの つながり（v41・6本 共通の zlink.js＝window.ZL）
+   設計＝AI_Operating_Vault 30_generated/reports/okaeri_shared_zukan_design_20261202.html（案A）
+   本当の集め場へは送らない＝つなぐ試験は ZL.jsonp を作り物に差し替える
+   ============================================================ */
+step('T26', function(){
+  var ZLx = window.ZL, r, i, k, a, old12 = [], keepZ = state.zukan, keepZl = state.zl, keepOn = state.zlOn;
+  var n44 = 0, nOther = 0, pages, total = 0, got = 0, slots, calls = [], realJsonp, ev, pop = 0;
+  ok('T26-0 共通の部品（ZL）が読みこまれている', !!(ZLx && ZLx.selfTest && ZLx.VERSION === 2));
+  if (!ZLx) return;
+  /* ZL の自己点検を取り込む（通信は しない 作り物の doc と 時計で動く） */
+  r = ZLx.selfTest();
+  T.pass += r.pass;
+  for (i = 0; i < r.lines.length; i++) { T.fail++; T.log.push(r.lines[i]); }
+  eq('T26-1 ZL.selfTest の FAIL は0（PASS=' + r.pass + '）', r.fail, 0);
+  /* P10 パソコンの検査からは 集め場へ 何も送らない */
+  eq('T26-2 パソコンの検査では 集め場への差し込みが0件', document.querySelectorAll('script[src*="script.google.com"]').length, 0);
+  ok('T26-3 開いたときに つなぎにいき、パソコンは つながない端末と出る', ZLx.stat.indexOf('つながない') === 0, ZLx.stat);
+  try {
+    for (i = 0; i < ZUKAN.length; i++) old12.push(ZUKAN[i].id);
+    /* P4 おかえりの12ひきを持つ作り物の記録で開く */
+    state.zukan = old12.slice(0); state.zl = null;
+    a = zkList();
+    for (i = 0; i < a.length; i++) { if (zkGot(a[i].id)) { if (i < 44) n44++; else nOther++; } }
+    eq('T26-4 ずかんは 54ひき（44種＋そのほか10）', a.length, 54);
+    eq('T26-5 12ひきのうち10ぴきは 44種の側で色', n44, 10);
+    eq('T26-6 2ひきは そのほか の側で色', nOther, 2);
+    ok('T26-7 そのほか で色なのは かぶとむし と エレファスゾウカブト', zkGot('kabutomushi') && zkGot('erefasu_zoukabuto'));
+    eq('T26-8 端末の記録は 旧い記号のまま（書き換えない）', state.zukan.join(','), old12.join(','));
+    /* 画面＝5ページ・全部で54枠・色の枠は12 */
+    state.today.phase = 'zukan'; state.today.newBug = null; state.today.bugShown = true;
+    render();
+    pages = zkPageCount();
+    eq('T26-9 ページは5（1ページ12ひき）', pages, 5);
+    for (k = 0; k < pages; k++) {
+      zkPage = k; buildZukan(null, null);
+      slots = $('zkGrid').childNodes;
+      total += slots.length;
+      for (i = 0; i < slots.length; i++) { if ((' ' + slots[i].className + ' ').indexOf(' got ') >= 0) got++; }
+    }
+    eq('T26-10 画面の枠は ぜんぶで54', total, 54);
+    eq('T26-11 色の枠は12', got, 12);
+    ok('T26-12 数の表示も54', txt('zkMsg').indexOf('12／54') >= 0, txt('zkMsg'));
+    ok('T26-13 44種の絵は img/z・そのほかは img/zo（なまえは ZL.nameOf）', a[0].f === 'img/z/herakuresu_ookabuto' && a[44].f === 'img/zo/kabutomushi' && a[44].name === 'かぶとむし');
+    zkPage = 0; buildZukan(null, null);
+    slots = $('zkGrid').childNodes;
+    ok('T26-14 まだの虫は CSS で黒くする（sil）・持っている虫は そのまま', slots[3].childNodes[0].className === 'sil' && slots[0].childNodes[0].className === '', slots[3].childNodes[0].className + '|' + slots[0].childNodes[0].className);
+    eq('T26-15 1ページめは まえ を出さない', $('zkPrev').style.visibility, 'hidden');
+    zkGo(1);
+    eq('T26-16 つぎ で2ページめ', txt('zkPage'), '2 ／ 5');
+    zkGo(10);
+    ok('T26-17 さいごのページで止まり つぎ を出さない', txt('zkPage') === '5 ／ 5' && $('zkNext').style.visibility === 'hidden', txt('zkPage'));
+
+    /* Z7 つぎの虫＝自前の12ひきの並びで 全体で まだの虫（控えの虫は とばす） */
+    for (i = 0; i < 12; i++) {
+      state.zukan = ['kabuto', 'nokogiri'];
+      state.zl = { gen: 0, ids: ZLx.mapOld('okaeri', ['miyama', 'ookuwa', 'kokuwa', 'hirata', 'nijiiro', 'hercules', 'caucasus', 'elephas', 'giraffa']) };
+      state.lastBugDate = '';
+      r = awardBugIfNeeded();
+      if (r !== 'atlas') break;
+    }
+    eq('T26-18 つぎの虫は ほかのアプリで見つけた虫を とばす（12回とも のこりの1ぴき）', r, 'atlas');
+    eq('T26-19 記録へは 旧い記号のまま入れる', state.zukan[state.zukan.length - 1], 'atlas');
+    /* 自前の12ひきが 全体で そろったら 全体で まだの 共通の虫（ZL.ALLOW の並びの さいしょ） */
+    state.zukan = old12.slice(0); state.zl = null; state.lastBugDate = '';
+    r = awardBugIfNeeded();
+    eq('T26-20 自前の12ひきが そろったら 全体で まだの 共通の虫から', r, 'neputyuun_ookabuto');
+    eq('T26-21 その虫は 共通の記号で記録', state.zukan[state.zukan.length - 1], 'neputyuun_ookabuto');
+    ok('T26-22 その虫も 色になる', zkGot('neputyuun_ookabuto') && zukanCount() === 13, zukanCount());
+    /* 全体で まだが0＝今までどおり 止まる */
+    state.zukan = old12.slice(0); state.zl = { gen: 0, ids: ZLx.ALLOW.slice(0) }; state.lastBugDate = '';
+    r = awardBugIfNeeded();
+    eq('T26-23 全体で そろったら もらえない（今までどおり 止まる）', r, null);
+    eq('T26-24 そのとき 記録は 変えない', state.zukan.length, 12);
+    eq('T26-25 そのとき 日付も 進めない', state.lastBugDate, '');
+    ok('T26-26 全体で そろったら ずかん かんせい（54／54）', zukanDone() === true && zukanCount() === 54);
+    state.today.phase = 'zukan'; state.today.newBug = null; state.today.bugShown = true;
+    render();
+    ok('T26-27 かんせいの ことば', txt('zkMsg').indexOf('かんせい') >= 0, txt('zkMsg'));
+    /* ZL が無いときは 今までの12ひきで動く */
+    window.ZL = undefined; ZK_LIST = null;
+    state.zukan = ['kabuto', 'nokogiri']; state.zl = null; state.lastBugDate = '';
+    r = awardBugIfNeeded();
+    ok('T26-28 ZL が無くても 自前の12ひきから もらえる', !!r && old12.indexOf(r) >= 0 && r !== 'kabuto' && r !== 'nokogiri', r);
+    eq('T26-29 ZL が無いとき ずかんは12ひき', zkList().length, 12);
+    window.ZL = ZLx; ZK_LIST = null;
+    /* きょうの虫の ページを出す（旧い記号 miyama → miyama_kuwagata＝13ばんめ＝2ページめ） */
+    state.zukan = ['kabuto', 'nokogiri', 'miyama']; state.zl = null;
+    state.today.newBug = 'miyama'; state.today.bugShown = false; state.today.phase = 'zukan';
+    render();
+    eq('T26-30 きょうの虫の ページを出す（2ページめ）', zkPage, 1);
+    slots = $('zkGrid').childNodes;
+    for (i = 0; i < slots.length; i++) { if ((' ' + slots[i].className + ' ').indexOf(' pop ') >= 0) pop++; }
+    eq('T26-31 きょうの虫の枠が1つ ふくらむ', pop, 1);
+    /* 控えにある虫は色＋大きな絵の文 */
+    state.zukan = ['kabuto']; state.zl = { gen: 0, ids: ['kanabun'] };
+    ok('T26-32 控えにある虫は色・ない虫は かげえ', zkGot('kanabun') && !zkGot('gengorou'));
+    onZukanTap(zkIndexOf('kanabun'));
+    eq('T26-33 控えの虫を押すと「ほかの アプリで みつけたよ。」', txt('bugBigNote'), 'ほかの アプリで みつけたよ。');
+    onZukanTap(zkIndexOf('gengorou'));
+    ok('T26-34 まだの虫の大きな絵も 黒くする', $('bugBigImg').className === 'bugBig sil', $('bugBigImg').className);
+    $('ovBug').className = 'ov';
+    /* Z9 大人の画面＝版と ずかんの つながり */
+    state.zlOn = undefined;
+    openSettings();
+    ok('T26-35 大人の画面に 版と ずかんの つながり', txt('zlInfo').indexOf('v' + APP_VERSION + '・') === 0 && txt('zlInfo').indexOf('ずかんの つながり ') > 0, txt('zlInfo'));
+    eq('T26-36 つなぐ設定の既定は じどう', $('zlOn').value, 'auto');
+    /* Z3 つなぐ場所（集め場の代わりに 作り物で受ける＝本当には送らない） */
+    realJsonp = ZLx.jsonp;
+    ZLx.jsonp = function(q, cb){ calls.push(q); cb({ ok: true, gen: 0, ids: { gengorou: ['chie', '2026-12-09'] } }, null); return 'x'; };
+    try {
+      $('zlOn').value = 'on';
+      ev = document.createEvent('HTMLEvents'); ev.initEvent('change', true, true); $('zlOn').dispatchEvent(ev);
+      eq('T26-37 この端末も を選ぶと 記録（state.zlOn）に保存', state.zlOn, true);
+      ok('T26-38 保存の名前は アプリの記録の中（okaeriQuest_v1）', JSON.parse(localStorage.getItem(LS_KEY)).zlOn === true);
+      eq('T26-39 設定を変えたら すぐ つなぐ', calls.length, 1);
+      eq('T26-40 送るのは 区画・アプリ名・共通の記号だけ', calls[0], 'ns=main&op=add&app=okaeri&ids=kabutomushi');
+      ok('T26-41 受け取った虫は 控えに入り 色になる', zkGot('gengorou') && state.zl.ids.indexOf('gengorou') >= 0);
+      ok('T26-42 大人の画面の文が とどいた に変わる', txt('zlInfo').indexOf('とどいた') > 0, txt('zlInfo'));
+      calls = []; state.lastBugDate = '';
+      r = awardBugIfNeeded();
+      ok('T26-43 虫を手に入れたとき つなぐ', !!r && calls.length === 1 && calls[0].indexOf('op=add') > 0, calls.join('|'));
+      calls = []; hideOverlays();
+      holdStart();
+      eq('T26-44 大人の画面を開いたとき つなぐ', calls.length, 1);
+    } finally {
+      ZLx.jsonp = realJsonp;
+    }
+    eq('T26-45 試験のあとも 集め場への差し込みは0件', document.querySelectorAll('script[src*="script.google.com"]').length, 0);
+  } finally {
+    state.zukan = keepZ; state.zl = keepZl; state.zlOn = keepOn; ZLx.busy = false; window.ZL = ZLx; ZK_LIST = null;
+    save(); hideOverlays();
   }
 });
 
