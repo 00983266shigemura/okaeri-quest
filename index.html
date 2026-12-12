@@ -145,6 +145,23 @@ button { font-family:inherit; }
    2つの ボタンは 色と 字の両方で 分かる（色だけに頼らない）。 */
 .w-choice .bigBtn { min-width:220px; }
 
+/* v44 とびらと たっせいの画面＝中身を 画面いっぱいに 大きくする（大きさは JS の fitFill が きめる）。
+   ひとまとまりの はばを 中身に合わせ（inline-block）、上のまんなかを 支点に 大きくする。 */
+.fitBox { display:inline-block; -webkit-transform-origin:50% 0; transform-origin:50% 0; }
+.fitHost { text-align:center; padding-top:6px; overflow:hidden; }
+#scrNight .n-center.fitHost, #scrMorningEnd .n-center.fitHost { padding-top:8px; }
+/* はなまるの絵は 小さめにして、そのぶん 文字を 大きくする（v44） */
+.fitBox .svgWrap svg { width:140px; height:140px; }
+#scrNight .nScore { color:#fff; }
+#ovCeleb .ov-inner { padding:10px 14px 0; }
+#ovCeleb .fitBox { padding:0 16px 10px; }
+.w-sub { font-size:20px; font-weight:bold; color:#CC79A7; margin-top:16px; min-height:26px; }
+/* クエスト①・②の 見出しの下の タイマーの行（v44）。色だけに頼らない＝⏰の絵と ことばで分かる */
+.hd-timer { font-weight:bold; color:#0072B2; margin:0 0 4px; line-height:1.3; }
+.hd-timer .big { display:block; font-size:30px; }
+.hd-timer .sm { display:block; font-size:16px; color:#555; }
+.hd-timer.over .big, .hd-timer.over .sm { color:#8a4a6a; }
+
 /* 動画画面 */
 .v-head { display:-webkit-flex; display:flex; -webkit-justify-content:space-between; justify-content:space-between; -webkit-align-items:center; align-items:center; }
 .v-title { font-size:24px; color:#0072B2; font-weight:bold; }
@@ -418,6 +435,12 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
 }
 .ov-panel h2 { color:#0072B2; font-size:21px; margin-bottom:10px; }
 .ov-panel h3 { color:#0072B2; font-size:17px; margin:16px 0 6px; }
+/* プレビュー中だけ出る「おわる」ボタン（おとなのひと用・v44）。どの画面よりも 上に出す */
+#pvBar {
+  display:none; position:fixed; left:8px; top:8px; z-index:95;
+  border:2px solid #CC79A7; border-radius:10px; background:#fff; color:#CC79A7;
+  font-size:15px; font-weight:bold; padding:8px 12px; cursor:pointer;
+}
 .ov-panel label { display:block; font-size:15px; margin:12px 0 4px; color:#555; }
 .ov-panel textarea, .ov-panel input[type=text], .ov-panel input[type=number] {
   width:100%; font-size:16px; padding:8px; border:2px solid #ccc; border-radius:8px;
@@ -477,36 +500,36 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
 </div>
 
 <div class="screen" id="scrMorningEnd">
-  <div class="n-center">
+  <div class="n-center fitHost"><div class="fitBox" id="fitMorningEnd">
     <div class="svgWrap"><svg id="svgMorning" viewBox="0 0 240 240"></svg></div>
     <h1>がんばったね！</h1>
     <p id="mEndSub">いってらっしゃい！ ✋</p>
     <p class="winLine" id="mEndWin"></p>
-    <div class="v-center" style="margin-top:26px;">
+    <div class="v-center" style="margin-top:10px;padding:10px;">
       <button class="bigBtn orange" id="btnMorningGo">おかえりクエストへ ▶</button>
     </div>
-  </div>
+  </div></div>
 </div>
 
 <div class="screen" id="scrWelcome">
   <div class="hd">
     <div class="hd-date" id="hdDateW"></div>
   </div>
-  <div class="w-center">
+  <div class="w-center fitHost"><div class="fitBox" id="fitWelcome">
     <div class="w-title">おかえりなさい！</div>
-    <div class="w-msg" id="welcomeMsg">きょうは どっち？</div>
+    <div class="w-msg" id="welcomeMsg">じゅんびが できたら おしてね</div>
     <div class="w-choice">
-      <button class="bigBtn orange" id="btnDayNormal">ふつうの ひ</button>
-      <button class="bigBtn" id="btnDayMachiko">まちこせんせいの ひ</button>
+      <button class="bigBtn orange" id="btnDayNormal">はじめる ▶</button>
     </div>
     <div style="margin-top:18px"><button class="miniBtn" id="btnZukanW">むしずかん ▶</button></div>
-  </div>
+  </div></div>
 </div>
 
 <div class="screen" id="scrMain">
   <div class="hd">
     <div class="hd-date" id="hdDate"></div>
-    <h1 class="hd-title" id="hdTitle1">クエスト&#9312;</h1>
+    <h1 class="hd-title" id="hdTitle1">おかえりタイムアタック</h1>
+    <div class="hd-timer" id="taTimer"></div>
     <div class="hd-progress" id="hdProg"></div>
   </div>
   <div class="cards" id="mainCards"></div>
@@ -516,6 +539,7 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
   <div class="hd">
     <div class="hd-date" id="hdDate2"></div>
     <h1 class="hd-title">クエスト&#9313;</h1>
+    <div class="hd-timer" id="q2Timer"></div>
     <div class="hd-progress" id="hdProg2"></div>
   </div>
   <div class="cards" id="main2Cards"></div>
@@ -528,13 +552,14 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
     <div class="hd-date" id="hdDateQ"></div>
     <h1 class="hd-title" id="vsAskTitle"></h1>
   </div>
-  <div class="w-center">
+  <div class="w-center fitHost"><div class="fitBox" id="fitVs">
     <div class="w-msg">パパと きょうそう する？</div>
     <div class="w-choice">
       <button class="bigBtn orange" id="btnVsYes">はい</button>
       <button class="bigBtn" id="btnVsNo">いいえ</button>
     </div>
-  </div>
+    <div class="w-sub" id="vsAskNote"></div>
+  </div></div>
 </div>
 
 <div class="screen" id="scrVideo">
@@ -628,24 +653,24 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
 </div>
 
 <div class="screen" id="scrNight">
-  <div class="n-center">
+  <div class="n-center fitHost"><div class="fitBox" id="fitNight">
     <div class="svgWrap"><svg id="svgNight" viewBox="0 0 240 240"></svg></div>
     <h1 id="nightTitle">きょうも さいごまで やりきりました！</h1>
     <p id="nightSub">おうちのひとと ハイタッチ！ ✋</p>
     <p class="nScore" id="nightScore"></p>
     <p style="margin-top:10px;">おやすみなさい 🌙</p>
     <div style="margin-top:18px"><button class="miniBtn" id="btnZukanN">むしずかん ▶</button></div>
-  </div>
+  </div></div>
 </div>
 
 <div class="ov" id="ovCeleb">
-  <div class="ov-inner">
+  <div class="ov-inner"><div class="fitBox" id="fitCeleb">
     <div class="svgWrap" id="celebSvgWrap"><svg id="svgCeleb" viewBox="0 0 240 240"></svg></div>
     <div class="celebEmoji" id="celebEmoji"></div>
     <h1 id="celebTitle"></h1>
     <div class="lines" id="celebLines"></div>
     <button class="bigBtn" id="btnCeleb"></button>
-  </div>
+  </div></div>
 </div>
 
 <div class="ov" id="ovBug">
@@ -687,6 +712,10 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
     <p class="note" id="zlInfo"></p>
     <p class="note">ずかんを ほかのアプリと つなぐ <select id="zlOn"><option value="auto">じどう（iPad）</option><option value="on">この端末も</option></select></p>
 
+    <h3>がめんを みる（プレビュー）</h3>
+    <p class="note">いまの版の画面を、クエストを進めなくても開いて確かめられます。きょうの記録は変わりません。左上の「プレビューを おわる」で、この画面へ戻ります。</p>
+    <div id="pvList"></div>
+
     <h3>きょうの ほめかたヒント</h3>
     <p class="note" id="praiseHint"></p>
 
@@ -702,6 +731,9 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
     <h3>これまでの きろく</h3>
     <p class="note" id="histBox"></p>
 
+    <h3>いまの設定（札・時間のルール・チャンネル）</h3>
+    <p class="note" id="confInfo"></p>
+
     <div class="row wrap" style="text-align:left;">
       <button class="setBtn" id="btnToggleRest">きょうの クエストを 切りかえる</button>
       <button class="setBtn" id="btnReaskVs">「パパと きょうそう する？」を 聞き直す</button>
@@ -716,6 +748,7 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
   </div>
 </div>
 
+<button id="pvBar">プレビューを おわる</button>
 <!-- KANA-CHECK-ON ここまで -->
 <div id="confetti"></div>
 
@@ -1038,12 +1071,15 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
 'use strict';
 
 var LS_KEY = 'okaeriQuest_v1';
+/* プレビュー中（おとなのひと の「がめんを みる」）だけ、もとの記録の写しが入る。null＝ふだん。
+   save() が最初に見るので、どの処理より前に null を入れておく（v44） */
+var pvSnap = null;
 /* このファイルを直したら APP_VERSION を +1 し、version.txt にも同じ数字を書く。
    2つの役目を1つの数字で持つ:
      ①端末に保存済みの設定を、このファイルの DEFAULT_SETTINGS で上書きする
      ②端末が古いファイルを持っていたら、新しいものを取り直させる（下の checkUpdate）
    （タスクのチェック状況・終わり時刻の記録・スタンプは上書きされない） */
-var APP_VERSION = 43;
+var APP_VERSION = 44;
 
 /* ここから下の1行（VIDEO_LISTS）は、毎朝GitHubの自動更新が書き換える。
    上の APP_VERSION と隣り合っていると、版数を上げたときに
@@ -1173,7 +1209,11 @@ var DEFAULT_SETTINGS = {
   mainTasks2: [
     /* 押すと2択が出る札（walk:1）。どちらを選んでも「できた」になるが、
        「たちあるいた」を選んだ日は どうがタイムが walkPenaltyMin ぶん みじかくなる。 */
-    {e:'🍚', t:'ごはんを ぜんぶ たべる', sub:'たべるとき たちあるかない', walk:1, noMachiko:1},
+    /* v44＝2択に こたえたあと、中のボタン「しょっきを かたづける」が出る。それを押すと できた
+       （2026-12-12 しげ指示）。 */
+    {e:'🍚', t:'ごはんを ぜんぶ たべる', sub:'たべるとき たちあるかない', walk:1, noMachiko:1, parts:[
+      {e:'🍴', t:'しょっきを かたづける'}
+    ]},
     {e:'🛁', t:'おふろに はいる', bath:1},
     {e:'🎲', t:'ぷちゲーム'},
     /* later:1＝押すと「できた／あとで」の2択。あとでを選ぶと、この札は できたになり、
@@ -1185,7 +1225,9 @@ var DEFAULT_SETTINGS = {
     {e:'👟', t:'くつを そろえる'},
     {e:'💧', t:'てあらい・うがい'},
     /* 平日のクエスト②と同じ2択（walk:1）。2026-09-14 しげ指示「土日も同じにする」 */
-    {e:'🍚', t:'ごはんを ぜんぶ たべる', sub:'たべるとき たちあるかない', walk:1},
+    {e:'🍚', t:'ごはんを ぜんぶ たべる', sub:'たべるとき たちあるかない', walk:1, parts:[
+      {e:'🍴', t:'しょっきを かたづける'}
+    ]},
     {e:'🛁', t:'おふろに はいる', bath:1},
     {e:'📦', t:'おもちゃ・ほんを ぜんぶ かたづける'},
     {e:'✏️', t:'ワークを する', later:1}
@@ -1203,7 +1245,23 @@ var DEFAULT_SETTINGS = {
   /* ごほうび動画までの 時間の しめきりは 置かない（v33・2026-10-14 しげ指示「実行期限をすべてなくして」）。
      v32まであった 10ぷんチャレンジ・19:45・20:15・20:30 の4つを撤去した。 */
   rewardMin: 30,
-  petitMin: 10,
+  /* おやすみクエストのあとの どうが（ねるまえタイム）。v44で 10→5（2026-12-12 しげ指示） */
+  petitMin: 5,
+  /* ---- v44 じかんの ルール（2026-12-12 しげ指示・21:00就寝を目指す）----
+     v33で しめきりを全部なくしたが、しげの指示で 下の形で入れ直した。平日（クエスト②がある日）だけ。
+     taLimitMin＝おかえりタイムアタック（クエスト①）を この分数より早く おえたら どうが ＋taBonusMin。
+     vsBonusMin＝「パパと きょうそう」を えらんで そらが かったら、そのクエスト1つにつき ＋この分数
+       （クエスト①・②は どうがタイムへ、おやすみクエストは ねるまえタイムへ。朝は ごほうび無しのまま）。
+     earlyUntil＝クエスト②を この時刻より前に おえたら ＋earlyBonusMin。
+     lateFrom＝クエスト②を この時刻より後に おえたら、すぎた分数だけ どうがが へる。
+     minRewardMin＝おそくなっても この分数は見られる。 */
+  taLimitMin: 10,
+  taBonusMin: 1,
+  vsBonusMin: 1,
+  earlyUntil: '19:00',
+  earlyBonusMin: 1,
+  lateFrom: '20:00',
+  minRewardMin: 10,
   /* どの枠でどのチャンネルを出すかは、下の VIDEO_SOURCES で決める（PC側で管理）。
      子どもは「どのチャンネルにする？」の画面で、その枠のチャンネルから選ぶ。 */
   mode: 'embed',
@@ -1241,16 +1299,24 @@ var VIDEO_SOURCES = {
     /* 公式チャンネル（2026-10-27 しげ指定の1本 zWXHkTywWks が入っているチャンネル・@CuriousGeorgeJP）。
        ほぼ毎日 新しい話が足される */
     { id: 'UUFpGG2WBt673bR-ISOHs4kQ', name: 'おさるのジョージ' },
-    /* ハムスターの2チャンネル（2026-11-07 しげ指定＝どうがタイムと ねるまえタイムの両方に）。
-       @hamusuta-kinako と @hamsterlove。IDは@のURLから実測で解決した */
-    { id: 'UUgsG2x5F-SfVYiqTD_f9x2Q', name: 'ハムスター きなこ' },
-    { id: 'UU90WnD9GRfSbrCvzC2aVNNw', name: 'ハムスター ラブ' }
+    /* v44（2026-12-12 しげ決定＝候補5つのうち のりものタウン以外の4つを採用）。
+       くわしい人が 実物を見せて 解説するチャンネル。IDはチャンネルのページから実測で解決した。
+       ひよりの虫日記／観音崎自然博物館 どたばた学芸ちゃんねる／さかなクンちゃんねる／でんじろう先生のはぴエネ! */
+    { id: 'UUBYFb5Tynk3s7sy4KI8iJ8w', name: 'ひよりの むしにっき' },
+    { id: 'UUZR0VxkOib8Ude49P1F3Xiw', name: 'かんのんざきの はくぶつかん' },
+    { id: 'UUKUlE6-Ezy7CIe7PfKmIM5Q', name: 'さかなクン' },
+    { id: 'UUk5qA4dVD1vipi6veZ9hewQ', name: 'でんじろうせんせい' }
   ],
+  /* ハムスターの2チャンネルは v44 で おやすみクエストのあと（ねるまえタイム）だけにした
+     （2026-12-12 しげ指示「ハムスター二つを、おやすみクエストに移動する」）。
+     @hamusuta-kinako と @hamsterlove。IDは@のURLから実測で解決した */
   petit: [
     { id: 'UUg2ISGsrOjBaf4SbxgrGgtw', name: 'たっつんTV' },
     { id: 'UU6cXcs9jEmAx9qPx6ubWWkg', name: 'けいのちゃんねる' },
     { id: 'UUgsG2x5F-SfVYiqTD_f9x2Q', name: 'ハムスター きなこ' },
-    { id: 'UU90WnD9GRfSbrCvzC2aVNNw', name: 'ハムスター ラブ' }
+    { id: 'UU90WnD9GRfSbrCvzC2aVNNw', name: 'ハムスター ラブ' },
+    /* 1本が3ぷん＝5ふんの ねるまえタイムに ちょうどよい */
+    { id: 'UUk5qA4dVD1vipi6veZ9hewQ', name: 'でんじろうせんせい' }
   ]
 };
 function frameKey(kind){ return (kind === 2) ? 'petit' : 'main'; }
@@ -1362,6 +1428,8 @@ function checkUpdate(){
 }
 
 function save(){
+  /* プレビュー中（おとなのひと の「がめんを みる」）は 端末へ書かない＝きょうの記録を かえない（v44） */
+  if (pvSnap !== null) return;
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
 }
 
@@ -1412,13 +1480,124 @@ function walkPenaltyMin(){
   var v = state.settings.walkPenaltyMin;
   return (typeof v === 'number') ? v : 5;
 }
-function rewardMinToday(){
+/* ---------- v44 じかんの ルール（平日＝クエスト②がある日だけ）---------- */
+function numSet(k, def){
+  var v = state.settings[k];
+  return (typeof v === 'number') ? v : def;
+}
+/* 1ぷん・2ふん・3ぷん…の よみわけ（数字の おわりで きめる） */
+function fun(n){
+  var d = Math.abs(n) % 10;
+  return (d === 1 || d === 3 || d === 4 || d === 6 || d === 8 || d === 0) ? 'ぷん' : 'ふん';
+}
+/* 19:00 → 7じ／20:30 → 8じ30ぷん（子どもの画面に出す よびかた） */
+function clockLabel(min){
+  var h = Math.floor(min / 60), m = min % 60;
+  if (h > 12) h -= 12;
+  return h + 'じ' + (m ? (m + fun(m)) : '');
+}
+function earlyUntilMin(){ return hhmmToMin(state.settings.earlyUntil, 19, 0); }
+function lateFromMin(){ return hhmmToMin(state.settings.lateFrom, 20, 0); }
+/* じかんの ルールが はたらく日か（休日は1枚のクエストなので はたらかない） */
+function timeRulesOn(){ return !!(state.today && !state.today.rest && hasQuest2()); }
+/* 「パパと きょうそう」を えらんで そらが かった クエストの かず */
+function soraWins(kinds){
+  var i, n = 0;
+  for (i = 0; i < kinds.length; i++) {
+    if (isVs(kinds[i]) && winnerOf(kinds[i]) === 'sora') n++;
+  }
+  return n;
+}
+/* クエスト②を はやく おえたか（earlyUntil より前） */
+function earlyToday(){
+  var fm = state.today ? state.today.finishMin : null;
+  return timeRulesOn() && typeof fm === 'number' && fm < earlyUntilMin();
+}
+/* クエスト②を おえたのが lateFrom を 何ふん すぎていたか（すぎていなければ 0） */
+function lateMinToday(){
+  var fm = state.today ? state.today.finishMin : null;
+  if (!timeRulesOn() || typeof fm !== 'number') return 0;
+  return (fm > lateFromMin()) ? (fm - lateFromMin()) : 0;
+}
+/* おそくなった分を ひく。ただし minRewardMin は のこす（もともと それより みじかい日は そのまま） */
+function applyLate(m, late){
+  var floor = numSet('minRewardMin', 10), r = m - late;
+  if (late <= 0) return m;
+  if (r < floor) r = (m < floor) ? m : floor;
+  return r;
+}
+/* おそくなる前の どうがタイム（ボーナスこみ） */
+function rewardBaseToday(){
   var m = state.settings.rewardMin;
   if (state.today && state.today.sento) m += (state.settings.sentoBonusMin || 5);
   /* ごはんのとき たちあるいた日は みじかくなる（2026-09-14 しげ指示） */
   if (state.today && state.today.walked) m -= walkPenaltyMin();
+  if (state.today && state.today.taBonus) m += numSet('taBonusMin', 1);
+  if (state.today) m += numSet('vsBonusMin', 1) * soraWins(['main', 'main2']);
+  if (earlyToday()) m += numSet('earlyBonusMin', 1);
   if (m < 0) m = 0;
   return m;
+}
+function rewardMinToday(){
+  return applyLate(rewardBaseToday(), lateMinToday());
+}
+/* ねるまえタイムの長さ（おやすみクエストで パパに かつと ＋vsBonusMin） */
+function petitMinToday(){
+  return state.settings.petitMin + numSet('vsBonusMin', 1) * soraWins(['after']);
+}
+/* いまの時刻（秒）。カウントダウンに使う（試験で差し替えられるよう1か所にまとめる） */
+function nowSec(){
+  var d = new Date();
+  return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+}
+function nowMs(){ return Date.now(); }
+function fmtClock(sec){
+  var h, m, s;
+  if (sec < 0) sec = 0;
+  h = Math.floor(sec / 3600); m = Math.floor((sec % 3600) / 60); s = sec % 60;
+  return (h ? (h + ':' + (m < 10 ? '0' : '')) : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+/* おかえりタイムアタックの のこり（ミリ秒）。はじまっていなければ null */
+function taRemainMs(){
+  var t = state.today;
+  if (!t || !t.taStart) return null;
+  return t.taStart + numSet('taLimitMin', 10) * 60000 - nowMs();
+}
+/* クエスト①・②の 見出しの下に出す タイマーの行。毎秒 書き直す（音は出さない＝チクタクは入れない） */
+function setTimerLine(id, big, small, over){
+  var el = $(id), a, b;
+  if (!el) return;
+  while (el.firstChild) el.removeChild(el.firstChild);
+  el.className = 'hd-timer' + (over ? ' over' : '');
+  if (!big && !small) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  if (big) { a = document.createElement('span'); a.className = 'big'; a.textContent = big; el.appendChild(a); }
+  if (small) { b = document.createElement('span'); b.className = 'sm'; b.textContent = small; el.appendChild(b); }
+}
+function updateTimers(){
+  var ph = state.today.phase, r, left, n, lim, late;
+  if (ph === 'main') {
+    r = taRemainMs();
+    lim = numSet('taLimitMin', 10);
+    if (!timeRulesOn() || r === null) setTimerLine('taTimer', '', '', false);
+    else if (r > 0) setTimerLine('taTimer', '⏰ のこり ' + fmtRemain(r),
+      lim + fun(lim) + 'で クリアすると どうが ＋' + numSet('taBonusMin', 1) + fun(numSet('taBonusMin', 1)), false);
+    else setTimerLine('taTimer', '', 'じかんは すぎたよ。さいごまで やりきろう', true);
+  } else if (ph === 'main2') {
+    if (!timeRulesOn()) { setTimerLine('q2Timer', '', '', false); return; }
+    n = nowSec();
+    left = lateFromMin() * 60 - n;
+    if (left > 0) {
+      setTimerLine('q2Timer', '⏰ ' + clockLabel(lateFromMin()) + 'まで あと ' + fmtClock(left),
+        (n < earlyUntilMin() * 60) ?
+          (clockLabel(earlyUntilMin()) + 'までに おわると どうが ＋' + numSet('earlyBonusMin', 1) + fun(numSet('earlyBonusMin', 1))) :
+          (clockLabel(lateFromMin()) + 'を すぎると どうがが へるよ'), false);
+    } else {
+      late = Math.floor(-left / 60);
+      setTimerLine('q2Timer', '⏰ ' + clockLabel(lateFromMin()) + 'を すぎたよ',
+        'いま どうが －' + late + fun(late) + '（' + numSet('minRewardMin', 10) + fun(numSet('minRewardMin', 10)) + 'は みられるよ）', true);
+    }
+  }
 }
 /* ---------- 時刻の読み取り（おはようクエストの時間帯に使う） ---------- */
 function hhmmToMin(text, defH, defM){
@@ -1531,6 +1710,10 @@ function newToday(t){
     rest: r,
     sento: false,
     walked: false,  /* ごはんのとき たちあるいたか（どうがタイムを みじかくする） */
+    walkAsked: false,  /* ごはんの2択に こたえたか（こたえたあと「しょっきを かたづける」が出る・v44） */
+    taStart: null,   /* おかえりタイムアタックを はじめた時刻（ミリ秒・v44） */
+    taMs: null,      /* かかった時間（ミリ秒） */
+    taBonus: false,  /* じかんないに クリアしたか（どうが ＋1ぷん） */
     workLater: false,  /* ワークを「あとで」にしたか（おやすみクエストに ワークの札が ふえる） */
     /* おかえり画面で えらんだ日。null＝まだ／false＝ふつうの日／true＝まちこ先生の日 */
     machiko: null,
@@ -1560,6 +1743,15 @@ function ensureToday(){
   if (state.today.walked === undefined) { state.today.walked = false; save(); }
   /* v36までの「きょう」には ワークの「あとで」の入れ物が無いので、ここで足す */
   if (state.today.workLater === undefined) { state.today.workLater = false; save(); }
+  /* v43までの「きょう」には タイムアタックと ごはんの2択の入れ物が無いので、ここで足す。
+     もう ごはんを おえている日は「こたえた」として扱う。タイムアタックは はじめていない扱い
+     （とちゅうで版が上がった日は ボーナスなし＝クエスト①の とちゅうから はかり始めない）。 */
+  if (state.today.walkAsked === undefined) { state.today.walkAsked = false; save(); }
+  if (state.today.taStart === undefined) {
+    state.today.taStart = null; state.today.taMs = null; state.today.taBonus = false;
+    state.today.taSkip = !noneDone(state.today.doneMain) || state.today.phase !== 'welcome' && state.today.phase !== 'morning' && state.today.phase !== 'morningEnd';
+    save();
+  }
   /* v20までの「きょう」にはおはようクエストの入れ物が無いので、ここで足す
      （作り直さない＝その日にチェック済みのクエストを消さないため） */
   if (!state.today.doneMorning) { state.today.doneMorning = []; save(); }
@@ -2113,6 +2305,38 @@ function showScreen(id){
   /* どうがの画面では おとなのひと を出さない（右上の「おしまいに する」と重なるため・v40） */
   $('btnGear').style.display = (id === 'scrVideo') ? 'none' : '';
 }
+/* ---------- とびらと たっせいの画面を 画面いっぱいに（v44・2026-12-12 しげ指示）----------
+   中身（fitBox）を、はばと高さの どちらかが 画面いっぱいになるまで 同じ割合で大きくする。
+   文字の大きさを 決め打ちしない＝行が ふえても へっても、画面から はみ出さない。
+   古い Safari でも動くよう -webkit-transform を いっしょに入れる。 */
+var FIT_MAX = 2.6;
+function fitFill(id){
+  var el = $(id), r, vw, vh, s, tf;
+  if (!el || !el.getBoundingClientRect) return;
+  el.style.webkitTransform = 'none'; el.style.transform = 'none';
+  el.style.marginBottom = '0';
+  if (el.parentNode && el.parentNode.parentNode) el.parentNode.parentNode.scrollTop = 0;
+  r = el.getBoundingClientRect();
+  if (!r || !r.width || !r.height) return;
+  vw = window.innerWidth || document.documentElement.clientWidth;
+  vh = window.innerHeight || document.documentElement.clientHeight;
+  s = Math.min((vw - 28) / r.width, (vh - r.top - 14) / r.height);
+  if (s > FIT_MAX) s = FIT_MAX;
+  if (s < 0.5) s = 0.5;
+  tf = 'scale(' + s.toFixed(3) + ')';
+  el.style.webkitTransform = tf; el.style.transform = tf;
+  /* 見た目だけが大きくなるので、下の余白で 場所の大きさを合わせる（よけいな たてスクロールを作らない） */
+  el.style.marginBottom = Math.round(r.height * (s - 1)) + 'px';
+}
+/* いま出ている画面のぶんを そろえ直す（回転・大きさの変化のとき） */
+function fitAll(){
+  var m = [['scrWelcome', 'fitWelcome'], ['scrVsAsk', 'fitVs'], ['scrMorningEnd', 'fitMorningEnd'],
+           ['scrNight', 'fitNight'], ['ovCeleb', 'fitCeleb']], i, h;
+  for (i = 0; i < m.length; i++) {
+    h = $(m[i][0]);
+    if (h && (' ' + h.className + ' ').indexOf(' on ') >= 0) fitFill(m[i][1]);
+  }
+}
 function hideOverlays(){
   $('ovBug').className = 'ov';
   $('ovCeleb').className = 'ov';
@@ -2141,6 +2365,7 @@ function showCeleb(opts){
   celebBtnAction = opts.onBtn;
   $('ovCeleb').className = 'ov on';
   if (opts.hanamaru) drawHanamaru($('svgCeleb'));
+  fitFill('fitCeleb');
 }
 
 /* ---------- 確認ダイアログ ---------- */
@@ -2173,6 +2398,8 @@ function partsCount(kind, task){
 function partsAreOpen(kind, task){
   var k = partsKey(kind, task);
   if (partsOpen[k] !== undefined) return !!partsOpen[k];
+  /* ごはんの札は、2択に こたえたあとは ひらいた形で出す＝つぎに押すものが見える（v44） */
+  if (task.walk && state.today.walkAsked) return true;
   /* いちどでも押していれば、ひらいた形で出す＝途中まで進んだことが見えるように */
   return partsCount(kind, task) > 0;
 }
@@ -2375,16 +2602,23 @@ function needVsAsk(kind){
 }
 function questName(kind){
   if (kind === 'morning') return 'おはよう クエスト';
-  if (kind === 'main') return hasQuest2() ? 'クエスト\u2460' : 'きょうの クエスト';
+  /* v44＝クエスト①は「おかえりタイムアタック」（2026-12-12 しげ指示） */
+  if (kind === 'main') return hasQuest2() ? 'おかえりタイムアタック' : 'きょうの クエスト';
   if (kind === 'main2') return 'クエスト\u2461';
   return 'おやすみクエスト';
 }
 var vsAskKind = null;
 function showVsAsk(kind){
+  var b = numSet('vsBonusMin', 1), note = '';
   vsAskKind = kind;
   showScreen('scrVsAsk');
   $('hdDateQ').textContent = dateLabel() + (state.today.rest ? '　🌞おやすみのひ' : '');
   $('vsAskTitle').textContent = questName(kind);
+  /* かつと どうがが ふえる クエストだけ、その知らせを出す（朝は ごほうび無しなので出さない） */
+  if (kind === 'main' || kind === 'main2') note = 'かつと どうが ＋' + b + fun(b);
+  else if (kind === 'after') note = 'かつと ねるまえの どうが ＋' + b + fun(b);
+  $('vsAskNote').textContent = note;
+  fitFill('fitVs');
 }
 function answerVs(yes){
   if (!vsAskKind) return;
@@ -2452,7 +2686,7 @@ function onTaskTap(kind, idx, el, who){
         /* ふたり共通の札は パパのぶんも いっしょに もどす */
         if (tasks[idx].both) doneOfP(kind)[idx] = false;
         if (isBath) state.today.sento = false;
-        if (tasks[idx].walk) state.today.walked = false;
+        if (tasks[idx].walk) { state.today.walked = false; state.today.walkAsked = false; }
         /* ワークの「あとで」を とりけしたら、おやすみクエストに足した札も なくす */
         if (tasks[idx].later) state.today.workLater = false;
         /* 中が分かれる札は、中の記録も いっしょに消す＝ぜんぶ押した状態のまま
@@ -2461,6 +2695,21 @@ function onTaskTap(kind, idx, el, who){
         unsettleWinner(kind);
         sndUndo(); save(); render();
       }
+    });
+    return;
+  }
+  /* ごはんの札（walk と parts の両方）＝まず2択に こたえる。こたえたら 中のボタン
+     「しょっきを かたづける」が出て、それを押すと できたになる（v44）。
+     たちあるいた日は、責めずに事実として どうがタイムを みじかくする。 */
+  if (tasks[idx].walk && tasks[idx].parts && !state.today.walkAsked) {
+    askConfirm('ごはんの とき どうだった？', 'たちあるかなかった',
+      'たちあるいた －' + walkPenaltyMin() + 'ふん', function(sat){
+      state.today.walked = !sat;
+      state.today.walkAsked = true;
+      partsOpen[partsKey(kind, tasks[idx])] = true;
+      sndTap();
+      save();
+      render();
     });
     return;
   }
@@ -2617,6 +2866,11 @@ function chooseDay(machiko){
 function completeMain(){
   if (state.today.phase !== 'main') return;
   if (hasQuest2()) {
+    /* おかえりタイムアタックの けっか。じかんないなら どうが ＋taBonusMin（v44） */
+    if (state.today.taStart && state.today.taMs === null) {
+      state.today.taMs = nowMs() - state.today.taStart;
+      state.today.taBonus = state.today.taMs <= numSet('taLimitMin', 10) * 60000;
+    }
     state.today.phase = 'main2';
     save();
     sndSmallFanfare();
@@ -2625,11 +2879,14 @@ function completeMain(){
     render();
     /* クエスト①の おわりは いつも お祝いを出す（きょうそうの けっかが あれば その1行も）。
        このあと クエスト②の画面へ移ると とくてん表が入れかわって 見えなくなるため。 */
-    var wl = winLine('main'), ls = [];
+    var wl = winLine('main'), ls = [], tb = numSet('taBonusMin', 1), vb = numSet('vsBonusMin', 1);
     if (wl) ls.push(wl);
+    if (soraWins(['main'])) ls.push({ text: 'パパに かった！ どうが ＋' + vb + fun(vb), bold: true });
+    if (state.today.taBonus) ls.push({ text: '⏰ じかんないに クリア！ どうが ＋' + tb + fun(tb), bold: true });
+    else ls.push({ text: 'さいごまで やりきったね' });
     ls.push({ text: 'つぎは クエスト\u2461 だよ' });
     showCeleb({
-      emoji: wl ? '🏆' : '💮', title: 'クエスト\u2460 クリア！',
+      emoji: wl ? '🏆' : '💮', title: 'タイムアタック クリア！',
       lines: ls,
       btn: 'クエスト\u2461へ \u25B6',
       onBtn: function(){ hideCeleb(); }
@@ -2643,8 +2900,8 @@ function completeMain2(){
   finishAllMain();
 }
 function finishAllMain(){
-  var d = new Date();
-  var fm = d.getHours() * 60 + d.getMinutes();
+  /* おえた時刻。はやい・おそいの ルール（v44）も この数字で きめる */
+  var fm = nowMin();
   state.today.finishMin = fm;
   var i, found = false;
   for (i = 0; i < state.history.length; i++) {
@@ -2695,10 +2952,17 @@ function celeb1Contents(){
   if (state.today.walked) {
     lines.push({ text: '🚶 たちあるいた －' + walkPenaltyMin() + 'ふん', bold: true });
   }
+  /* v44 じかんの ルールの うちわけ（ふえた分・へった分を そのまま見せる） */
+  var tb = numSet('taBonusMin', 1), vb = numSet('vsBonusMin', 1) * soraWins(['main', 'main2']);
+  var eb = numSet('earlyBonusMin', 1), cut = rewardBaseToday() - mins;
+  if (state.today.taBonus) lines.push({ text: '⏰ タイムアタック ＋' + tb + fun(tb) + '！', bold: true });
+  if (vb > 0) lines.push({ text: '🏆 パパに かった ＋' + vb + fun(vb) + '！', bold: true });
+  if (earlyToday()) lines.push({ text: '⭐ ' + clockLabel(earlyUntilMin()) + 'までに おわった ＋' + eb + fun(eb) + '！', bold: true });
+  if (cut > 0) lines.push({ text: '🌙 ' + clockLabel(lateFromMin()) + 'を すぎた －' + cut + fun(cut), bold: true });
   if (state.today.workLater) {
     lines.push({ text: '⏰ ワークは おやすみクエストで やろう' });
   }
-  lines.push({ text: 'どうがタイム ' + mins + 'ふん！' });
+  lines.push({ text: 'どうがタイム ' + mins + fun(mins) + '！' });
   return {
     hanamaru: true, title: 'はなまる！', lines: lines,
     btn: 'どうがタイムへ ▶',
@@ -2716,7 +2980,10 @@ function celeb2Contents(){
   var lines = [], wl = winLine('after');
   if (wl) lines.push(wl);
   lines.push({ text: dayPick(PRAISE_AFTER) });
-  lines.push({ text: 'ピタゴラタイム ' + state.settings.petitMin + 'ふん！' });
+  if (soraWins(['after'])) {
+    lines.push({ text: '🏆 パパに かった ＋' + numSet('vsBonusMin', 1) + fun(numSet('vsBonusMin', 1)) + '！', bold: true });
+  }
+  lines.push({ text: 'ピタゴラタイム ' + petitMinToday() + fun(petitMinToday()) + '！' });
   return {
     emoji: '💮', title: 'できました！',
     lines: lines,
@@ -2736,7 +3003,7 @@ function videoConf(){
   }
   return {
     kind: 2, title: 'ねるまえタイム',
-    minutes: state.settings.petitMin,
+    minutes: petitMinToday(),
     linkFallback: PETIT_SEARCH_URL
   };
 }
@@ -2759,7 +3026,7 @@ function renderVideo(){
       $('vidStartWrap').style.display = 'block';
       var cs = sourcesFor(c.kind)[chosenSrc(c.kind)];
       $('vidStartNote').textContent =
-        (cs ? cs.name + '　' : '') + c.minutes + 'ふん みられるよ。じゅんびが できたら スタート！';
+        (cs ? cs.name + '　' : '') + c.minutes + fun(c.minutes) + ' みられるよ。じゅんびが できたら スタート！';
     }
   } else if (chosenSrc(c.kind) < 0) {
     /* 再生中に「チャンネル」で選び直している（v34・2026-10-14 しげ指示）。
@@ -2797,7 +3064,7 @@ function renderChannelPick(c){
   }
   /* 再生中の選び直しなら、のこり時間は上の時計のとおり（ここで分数を言い直さない） */
   $('vidPickNote').textContent = state.today.endAt ?
-    'じかんは そのまま すすむよ。' : (c.minutes + 'ふん みられるよ。');
+    'じかんは そのまま すすむよ。' : (c.minutes + fun(c.minutes) + ' みられるよ。');
   wrap.style.display = 'block';
 }
 function bakedItemsOf(kind, id){
@@ -3014,10 +3281,13 @@ function hideCeleb(){ $('ovCeleb').className = 'ov'; celebBtnAction = null; }
 function tick(){
   if (ensureToday()) { render(); return; }
   /* 朝の時間帯が終わったら おかえりクエストへ切り替える */
-  if (syncMorningPhase()) { render(); return; }
+  /* プレビュー中は 時刻による切り替えを しない（見ている画面が 勝手に かわらないように・v44） */
+  if (pvSnap === null && syncMorningPhase()) { render(); return; }
   /* 逆に、まだ何も始めていない朝なら おはようクエストへ戻す（版を上げた当日の取りこぼし対策） */
-  if (backToMorningIfIdle()) { render(); return; }
+  if (pvSnap === null && backToMorningIfIdle()) { render(); return; }
   var ph = state.today.phase;
+  /* タイムアタックの のこりと、8じまでの カウントダウンを 書き直す（v44） */
+  if (ph === 'main' || ph === 'main2') updateTimers();
   if ((ph === 'video1' || ph === 'video2') && state.today.endAt) {
     var c = videoConf();
     var remain = state.today.endAt - Date.now();
@@ -3068,15 +3338,21 @@ function render(){
     var wlM = winLine('morning');
     $('mEndWin').textContent = wlM ? wlM.text : '';
     drawMorningEnd();
+    fitFill('fitMorningEnd');
   } else if (ph === 'welcome') {
     showScreen('scrWelcome');
     $('hdDateW').textContent = dateLabel();
+    fitFill('fitWelcome');
   } else if (ph === 'main') {
     showScreen('scrMain');
+    /* おかえりタイムアタックは、札が はじめて出たときに はかり始める（v44・平日だけ）。
+       とちゅうで版が上がった日（taSkip）は はからない。 */
+    if (timeRulesOn() && !state.today.taStart && !state.today.taSkip) { state.today.taStart = nowMs(); save(); }
     /* 休日は1枚の画面なので、番号を付けない */
-    $('hdTitle1').textContent = hasQuest2() ? 'クエスト①' : 'きょうの クエスト';
+    $('hdTitle1').textContent = questName('main');
     buildCards('mainCards', mainTaskList(), 'main');
     renderVs('hdProg', 'main');
+    updateTimers();
   } else if (ph === 'main2' || ph === 'celeb1') {
     /* 休日は②が無いので、はなまるは①の画面の上に出す */
     if (hasQuest2()) {
@@ -3084,11 +3360,14 @@ function render(){
       $('hdDate2').textContent = dateLabel();
       buildCards('main2Cards', main2TaskList(), 'main2');
       renderVs('hdProg2', 'main2');
+      /* はなまるが出たあとは カウントダウンを止める（おえた時刻は もう きまっている） */
+      if (ph === 'main2') updateTimers(); else setTimerLine('q2Timer', '', '', false);
     } else {
       showScreen('scrMain');
       $('hdTitle1').textContent = 'きょうの クエスト';
       buildCards('mainCards', mainTaskList(), 'main');
       renderVs('hdProg', 'main');
+      setTimerLine('taTimer', '', '', false);
     }
     if (ph === 'celeb1') {
       showCeleb(celeb1Contents());
@@ -3142,6 +3421,7 @@ function render(){
   } else if (ph === 'night') {
     showScreen('scrNight');
     drawNight();
+    fitFill('fitNight');
   }
 }
 /* いってらっしゃい画面。花丸は1日1回だけ描く（開き直すたびに描き直さない） */
@@ -3496,13 +3776,168 @@ function openSettings(){
   }
   hb.textContent = lines.length ? lines.join('\n') : 'まだ記録がありません。';
   hb.style.whiteSpace = 'pre-line';
+  try { fillConfInfo(); buildPvList(); } catch(e){}
   $('ovSettings').className = 'ov on';
+}
+/* ---------- いまの設定の一覧（v44・2026-12-12 しげ指示「既存のボタンや画面の状態を確認できるように」）----------
+   このファイルに書いてある札・時間のルール・チャンネルを、そのまま文字で出す。 */
+function taskNames(list){
+  var out = [], i, j, t, ps;
+  for (i = 0; i < list.length; i++) {
+    t = list[i].t;
+    if (list[i].parts) {
+      ps = [];
+      for (j = 0; j < list[i].parts.length; j++) ps.push(list[i].parts[j].t);
+      t += '（' + (list[i].pickOne ? 'どれか1つ：' : '') + ps.join('・') + '）';
+    }
+    if (list[i].noMachiko) t += '［まちこ先生の日は出ない］';
+    out.push((i + 1) + '. ' + t);
+  }
+  return out.join('\n');
+}
+function chanNames(kind){
+  var list = sourcesFor(kind), out = [], i, n;
+  for (i = 0; i < list.length; i++) {
+    n = bakedItemsOf(kind, list[i].id).length;
+    out.push((i + 1) + '. ' + list[i].name + '（' + (n ? (n + '本') : '動画がまだ届いていない＝えらぶ画面に出ない') + '）');
+  }
+  return out.join('\n');
+}
+function fillConfInfo(){
+  var st = state.settings, L = [];
+  L.push('【版】v' + APP_VERSION);
+  L.push('');
+  L.push('【時間のルール（平日だけ）】');
+  L.push('どうがタイム ' + st.rewardMin + '分／ねるまえタイム ' + st.petitMin + '分');
+  L.push('おかえりタイムアタックを ' + numSet('taLimitMin', 10) + '分以内にクリア ＋' + numSet('taBonusMin', 1) + '分');
+  L.push('「パパと きょうそう」で そらが勝つ ＋' + numSet('vsBonusMin', 1) + '分（クエスト①・②は どうがタイム／おやすみクエストは ねるまえタイム）');
+  L.push('クエスト②を ' + st.earlyUntil + ' より前に終える ＋' + numSet('earlyBonusMin', 1) + '分');
+  L.push('クエスト②が ' + st.lateFrom + ' を過ぎる 過ぎた分数だけマイナス（最低 ' + numSet('minRewardMin', 10) + '分は見られる）');
+  L.push('せんとう ＋' + (st.sentoBonusMin || 5) + '分／ごはんで立ち歩いた －' + walkPenaltyMin() + '分');
+  L.push('');
+  L.push('【きょうの どうがタイム（いまの計算）】' + rewardMinToday() + '分');
+  L.push('');
+  L.push('【おはよう クエスト（平日）】'); L.push(taskNames(st.morningTasks));
+  L.push('');
+  L.push('【おはよう クエスト（休日）】'); L.push(taskNames(st.morningTasksRest));
+  L.push('');
+  L.push('【おかえりタイムアタック（クエスト①）】'); L.push(taskNames(st.mainTasks));
+  L.push('');
+  L.push('【クエスト②】'); L.push(taskNames(st.mainTasks2));
+  L.push('');
+  L.push('【休日の クエスト】'); L.push(taskNames(st.holidayTasks));
+  L.push('');
+  L.push('【おやすみクエスト】'); L.push(taskNames(st.afterTasks));
+  L.push('');
+  L.push('【どうがタイムの チャンネル】'); L.push(chanNames(1));
+  L.push('');
+  L.push('【ねるまえタイムの チャンネル】'); L.push(chanNames(2));
+  $('confInfo').textContent = L.join('\n');
+  $('confInfo').style.whiteSpace = 'pre-line';
+}
+/* ---------- がめんを みる（プレビュー）（v44）----------
+   いまの版の画面を、クエストを進めなくても 1つずつ開いて確かめられる。
+   しくみ＝もとの記録を写し（pvSnap）に取り、見本の「きょう」を作って ふだんと同じ描画に通す。
+   プレビュー中は save() が何も書かない＝端末の記録は変わらない。おわると写しから元へ戻す。
+   どうがの「スタート」を押すと ページを読み直すので、そこで プレビューは終わる（記録は元のまま）。 */
+var PV_LIST = [
+  ['morning', 'おはよう（平日）'], ['morningRest', 'おはよう（休日）'], ['morningEnd', 'いってらっしゃい'],
+  ['welcome', 'おかえりなさい（とびら）'], ['vsAsk', 'パパと きょうそう する？'],
+  ['main', 'タイムアタック（きょうそう あり）'], ['mainSolo', 'タイムアタック（そらだけ）'],
+  ['taClear', 'タイムアタック クリア'], ['papaWin', 'パパの かち'],
+  ['main2', 'クエスト②（19時まえ）'], ['main2Late', 'クエスト②（20時すぎ）'], ['main2Machiko', 'クエスト②（まちこ先生の日）'],
+  ['celeb1', 'はなまる（ボーナスあり）'], ['celeb1Late', 'はなまる（20時すぎ）'],
+  ['video1', 'どうがタイムの えらぶ画面'],
+  ['after', 'おやすみクエスト'], ['celeb2', 'できました！'], ['video2', 'ねるまえタイムの えらぶ画面'],
+  ['stamp', 'スタンプカード'], ['zukan', 'むしずかん'], ['night', 'おやすみ'],
+  ['holiday', '休日の クエスト']
+];
+var pvClock = null;   /* プレビュー用の時刻（分）。null＝本当の時刻 */
+var realNowMin = nowMin, realNowSec = nowSec;
+nowMin = function(){ return (pvSnap !== null && pvClock !== null) ? pvClock : realNowMin(); };
+nowSec = function(){ return (pvSnap !== null && pvClock !== null) ? (pvClock * 60) : realNowSec(); };
+function allTrue(n){ var a = [], i; for (i = 0; i < n; i++) a.push(true); return a; }
+function buildPvList(){
+  var box = $('pvList'), i;
+  while (box.firstChild) box.removeChild(box.firstChild);
+  for (i = 0; i < PV_LIST.length; i++) {
+    (function(key, label){
+      var b = document.createElement('button');
+      b.className = 'setBtn';
+      b.textContent = label;
+      b.addEventListener('click', function(){ pvStart(key); }, false);
+      box.appendChild(b);
+    })(PV_LIST[i][0], PV_LIST[i][1]);
+  }
+}
+function pvStart(key){
+  var t, st, rest = (key === 'morningRest' || key === 'holiday');
+  if (pvSnap === null) pvSnap = JSON.stringify(state);
+  else state = JSON.parse(pvSnap);
+  st = state.settings;
+  pvClock = 18 * 60 + 30;
+  t = newToday(todayStr());
+  t.rest = rest;
+  t.machiko = (key === 'main2Machiko');
+  t.vs = { morning: true, main: true, main2: true, after: true };
+  /* スタンプと虫は 見るだけ＝あたらしく 渡さない（集め場へも送らない） */
+  state.lastStampDate = t.date; state.lastBugDate = t.date;
+  t.newBug = ZUKAN_START[0]; t.bugShown = true;
+  state.today = t;
+  partsOpen = {}; nightDrawn = ''; morningDrawn = '';
+  if (key === 'morning' || key === 'morningRest') t.phase = 'morning';
+  else if (key === 'morningEnd') t.phase = 'morningEnd';
+  else if (key === 'welcome') { t.phase = 'welcome'; t.machiko = null; }
+  else if (key === 'vsAsk') { t.phase = 'main'; t.vs = {}; }
+  else if (key === 'main' || key === 'holiday') t.phase = 'main';
+  else if (key === 'mainSolo') { t.phase = 'main'; t.vs = { morning: false, main: false, main2: false, after: false }; }
+  else if (key === 'taClear' || key === 'papaWin') { t.phase = 'main'; t.taStart = nowMs() - 6 * 60000; }
+  else if (key === 'main2' || key === 'main2Machiko') t.phase = 'main2';
+  else if (key === 'main2Late') { t.phase = 'main2'; pvClock = 20 * 60 + 7; }
+  else if (key === 'celeb1' || key === 'celeb1Late') {
+    t.phase = 'celeb1';
+    t.doneMain = allTrue(st.mainTasks.length); t.doneMain2 = allTrue(st.mainTasks2.length);
+    t.win = { main: 'sora', main2: 'sora' };
+    t.taBonus = true; t.sento = (key === 'celeb1');
+    t.finishMin = (key === 'celeb1') ? (18 * 60 + 40) : (20 * 60 + 7);
+  }
+  else if (key === 'video1') { t.phase = 'video1'; t.srcMain = -1; t.finishMin = 18 * 60 + 40; }
+  else if (key === 'after') t.phase = 'after';
+  else if (key === 'celeb2') { t.phase = 'celeb2'; t.doneAfter = allTrue(st.afterTasks.length); t.win = { after: 'sora' }; }
+  else if (key === 'video2') { t.phase = 'video2'; t.srcPetit = -1; }
+  else if (key === 'stamp') t.phase = 'stamp';
+  else if (key === 'zukan') t.phase = 'zukan';
+  else if (key === 'night') { t.phase = 'night'; t.win = { main: 'sora', after: 'papa' }; }
+  $('ovSettings').className = 'ov';
+  $('pvBar').style.display = 'block';
+  render();
+  if (key === 'taClear') {
+    t.doneMain = allTrue(st.mainTasks.length);
+    t.win = { main: 'sora' };
+    completeMain();
+  } else if (key === 'papaWin') {
+    showPapaWin();
+  }
+}
+function pvEnd(){
+  if (pvSnap === null) return;
+  try { state = JSON.parse(pvSnap); } catch(e){}
+  pvSnap = null; pvClock = null;
+  partsOpen = {}; nightDrawn = ''; morningDrawn = '';
+  $('pvBar').style.display = 'none';
+  ensureToday();
+  render();
+  openSettings();
 }
 /* KANA-CHECK-ON ここまで */
 /* おとなのひと の長押し（1.2秒・ちえの もり と同じ）。指を離す・ずらすと取り消し */
 function holdStart(){
   holdEnd();
-  holdTimer = setTimeout(function(){ holdTimer = null; openSettings(); zlSync(); }, 1200);
+  holdTimer = setTimeout(function(){
+    holdTimer = null;
+    if (pvSnap !== null) { pvEnd(); return; }
+    openSettings(); zlSync();
+  }, 1200);
 }
 function holdEnd(){
   if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
@@ -3516,8 +3951,9 @@ bindTap($('btnCeleb'), function(){
 });
 bindTap($('cfYes'), function(){ $('ovConfirm').className = 'ov'; if (cfCb) cfCb(true); cfCb = null; });
 bindTap($('cfNo'), function(){ $('ovConfirm').className = 'ov'; if (cfCb) cfCb(false); cfCb = null; });
+/* v44＝「ふつうの ひ／まちこせんせいの ひ」を えらぶ画面は廃止（2026-12-12 しげ指示）。
+   おかえり画面は「はじめる」の1つだけ。まちこ先生の日にするときは おとなのひと の画面から。 */
 bindTap($('btnDayNormal'), function(){ chooseDay(false); });
-bindTap($('btnDayMachiko'), function(){ chooseDay(true); });
 bindTap($('btnVsYes'), function(){ answerVs(true); });
 bindTap($('btnVsNo'), function(){ answerVs(false); });
 /* おわりの画面から きょうのクエストへ（朝のうちに手で進めたいとき用。
@@ -3595,6 +4031,7 @@ bindTap($('btnBugClose'), function(){ $('ovBug').className = 'ov'; });
 })();
 /* KANA-CHECK-OFF ここから 設定画面のボタン（おうちのひと用） */
 $('btnCloseSet').addEventListener('click', function(){ $('ovSettings').className = 'ov'; }, false);
+$('pvBar').addEventListener('click', function(){ pvEnd(); }, false);
 /* ずかんの つながり＝つなぐ端末の切りかえ（じどう＝iOS 10.3 の iPad だけ／この端末も）。変えたら すぐ つなぐ */
 $('zlOn').addEventListener('change', function(){
   state.zlOn = ($('zlOn').value === 'on');
@@ -3709,8 +4146,8 @@ $('btnClearStamp').addEventListener('click', function(){
 
 /* KANA-CHECK-ON ここまで */
 /* 画面を回した・大きさが変わったときも枠を測り直す（iPadの縦横回転） */
-window.addEventListener('resize', function(){ setTimeout(fitPlayer, 120); }, false);
-window.addEventListener('orientationchange', function(){ setTimeout(fitPlayer, 400); }, false);
+window.addEventListener('resize', function(){ setTimeout(fitPlayer, 120); setTimeout(fitAll, 150); }, false);
+window.addEventListener('orientationchange', function(){ setTimeout(fitPlayer, 400); setTimeout(fitAll, 450); }, false);
 
 /* ---------- 起動 ---------- */
 load();

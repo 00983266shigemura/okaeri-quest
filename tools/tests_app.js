@@ -261,7 +261,8 @@ step('T6', function(){
   eq('T6-6 そらが終えると はなまる（celeb1）', state.today.phase, 'celeb1');
   ok('T6-7 はなまるに かちの1行が出る', txt('celebLines').indexOf('🏆 パパの かち！') >= 0, txt('celebLines'));
   ok('T6-8 せんとうボーナスは そらの2択で効く', state.today.sento === true);
-  eq('T6-9 どうがタイムは35ふん', rewardMinToday(), 35);
+  /* v44＝せんとう35 ＋ タイムアタック1（すぐ おえた）＋ 7じまえ1（17:00）＝37。きょうそうは パパの かち＝ふえない */
+  eq('T6-9 どうがタイムは37ふん（v44）', rewardMinToday(), 37);
   eq('T6-10 はなまるの次は どうがタイム', celeb1Contents().btn, 'どうがタイムへ ▶');
   ok('T6-11 見られる分数が0より多い', rewardMinToday() > 0, 'mins=' + rewardMinToday());
 });
@@ -353,8 +354,11 @@ step('T9d', function(){
   setDay(false, 'main2');
   ANSWER = true;
   tapAllSora('main2', 'main2Cards');
-  eq('T9-15 20:30に おえても どうがタイムは みじかくならない', celeb1Contents().btn, 'どうがタイムへ ▶');
-  ok('T9-15b はなまるの分数は35ふん（せんとう）', txt('celebLines').indexOf('どうがタイム 35ふん！') >= 0, txt('celebLines'));
+  /* v44（2026-12-12 しげ指示）＝8じを すぎた分だけ へる。ただし 10ぷんは のこる。
+     せんとう35＋パパに かった1＝36 から 30ぷん すぎ → 6 ではなく 10。ひかれたのは 26。 */
+  eq('T9-15 20:30に おえても どうがタイムへは進める', celeb1Contents().btn, 'どうがタイムへ ▶');
+  ok('T9-15b はなまるの分数は10ぷん（8じを30ぷん すぎた）', txt('celebLines').indexOf('どうがタイム 10ぷん！') >= 0, txt('celebLines'));
+  ok('T9-15c へった分が そのまま出る', txt('celebLines').indexOf('8じを すぎた －26ぷん') >= 0, txt('celebLines'));
   FAKE_MIN = 17 * 60;
 });
 step('T9e', function(){
@@ -489,7 +493,7 @@ step('T12a', function(){
 });
 step('T12b', function(){
   setDay(false, 'main', 'ask');
-  eq('T12-11 クエスト①の前にも聞く', txt('vsAskTitle'), 'クエスト①');
+  eq('T12-11 クエスト①（おかえりタイムアタック）の前にも聞く', txt('vsAskTitle'), 'おかえりタイムアタック');
   click($('btnVsYes'));
   ANSWER = true;
   tapAllSora('main', 'mainCards');
@@ -541,7 +545,7 @@ step('T13b', function(){
   ANSWER = true;
   tapAllSora('main', 'mainCards');
   eq('T13-14 クエスト②へ進む', state.today.phase, 'main2');
-  eq('T13-15 クエスト①クリアの お祝いは出る', txt('celebTitle'), 'クエスト① クリア！');
+  eq('T13-15 クエスト①クリアの お祝いは出る', txt('celebTitle'), 'タイムアタック クリア！');
   ok('T13-16 お祝いに かちの行は無い', txt('celebLines').indexOf('🏆') < 0, txt('celebLines'));
   tapAllSora('main2', 'main2Cards');
   eq('T13-17 はなまるへ', state.today.phase, 'celeb1');
@@ -564,12 +568,15 @@ step('T13c', function(){
 step('T14a', function(){
   setDay(false, 'welcome', 'ask');
   ok('T14-1 おかえり画面が出る', isOn('scrWelcome'));
-  eq('T14-2 ふつうの ひ の ボタン', txt('btnDayNormal'), 'ふつうの ひ');
-  eq('T14-3 まちこせんせいの ひ の ボタン', txt('btnDayMachiko'), 'まちこせんせいの ひ');
+  /* v44（2026-12-12 しげ指示）＝「まちこせんせいの ひ」を えらぶ画面は廃止。ボタンは「はじめる」の1つ */
+  eq('T14-2 はじめる の ボタン', txt('btnDayNormal'), 'はじめる ▶');
+  ok('T14-3 まちこせんせいの ひ の ボタンは無い', !$('btnDayMachiko') && txt('scrWelcome').indexOf('まちこ') < 0, txt('scrWelcome'));
   ok('T14-4 10ぷんの ことばは出ない', txt('scrWelcome').indexOf('ぷん') < 0, txt('scrWelcome'));
   ok('T14-5 チャレンジの ボタンは無い', !$('btnChallenge'));
-  click($('btnDayMachiko'));
-  ok('T14-6 まちこ先生の日が記録される', state.today.machiko === true);
+  click($('btnDayNormal'));
+  ok('T14-6 はじめる＝ふつうの日が記録される', state.today.machiko === false);
+  /* まちこ先生の日は おとなのひと の画面から切りかえる（T18）。ここでは その日の札を確かめるため じかに入れる */
+  state.today.machiko = true;
   eq('T14-7 クエスト①へ進む', state.today.phase, 'main');
   ok('T14-8 クエスト①の前に きょうそうの確認', isOn('scrVsAsk'));
   click($('btnVsYes'));
@@ -587,7 +594,8 @@ step('T14a', function(){
   eq('T14-14 はなまるへ', state.today.phase, 'celeb1');
   ok('T14-15 ごはんの2択は出ない（出た確認は おふろの1つだけ）',
      CONFIRMLOG.length === 1 && CONFIRMLOG[0].indexOf('ごはん') < 0, CONFIRMLOG.join('|'));
-  eq('T14-16 どうがタイムは30ふん', rewardMinToday(), 30);
+  /* v44＝30 ＋ タイムアタック1 ＋ パパに かった2（クエスト①・②）＋ 7じまえ1 ＝34 */
+  eq('T14-16 どうがタイムは34ふん（v44）', rewardMinToday(), 34);
 });
 step('T14b', function(){
   setDay(false, 'welcome');
@@ -624,7 +632,8 @@ step('T15', function(){
   eq('T15-3 22:00に おえても はなまる', state.today.phase, 'celeb1');
   click($('btnCeleb'));
   eq('T15-4 どうがタイムへ進む', state.today.phase, 'video1');
-  eq('T15-5 見られる時間は35ふん（せんとう）＝時刻で へらない', videoConf().minutes, 35);
+  /* v44＝22:00 は 8じを 120ぷん すぎ。36 から ひいても 10ぷんは のこる */
+  eq('T15-5 見られる時間は10ぷん（おそくなっても 10ぷんは見られる）', videoConf().minutes, 10);
   ok('T15-6 どうがの画面が出る', isOn('scrVideo'));
   FAKE_MIN = 17 * 60;
 });
@@ -702,7 +711,7 @@ step('T18b', function(){
 step('T19a', function(){
   var names = [], i;
   for (i = 0; i < VIDEO_SOURCES.main.length; i++) names.push(VIDEO_SOURCES.main[i].name);
-  eq('T19-1 どうがタイムのチャンネルの並び', names.join('|'), 'むしおかだいき|もりこんにゃく|シンカリオン|おさるのジョージ|ハムスター きなこ|ハムスター ラブ');
+  eq('T19-1 どうがタイムのチャンネルの並び', names.join('|'), 'むしおかだいき|もりこんにゃく|シンカリオン|おさるのジョージ|ひよりの むしにっき|かんのんざきの はくぶつかん|さかなクン|でんじろうせんせい');
   eq('T19-2 シンカリオンは再生リストのID', VIDEO_SOURCES.main[2].id, 'PLhWipIfRhqz287Ri53YFJWWiGn5f1xfwb');
   /* 本数は毎朝の便で増減する（見られない動画を外す）ので「1本以上」で見る */
   ok('T19-3 シンカリオンの動画が一覧に入っている', bakedItemsOf(1, VIDEO_SOURCES.main[2].id).length >= 1,
@@ -713,7 +722,8 @@ step('T19a', function(){
   render();
   var withItems = 0;
   for (i = 0; i < VIDEO_SOURCES.main.length; i++) { if (bakedItemsOf(1, VIDEO_SOURCES.main[i].id).length) withItems++; }
-  eq('T19-4 えらぶ画面のボタン＝動画のあるチャンネルの数（いまは6つ・v38でハムスター2つを足した）', nlen('vidPickBtns') + '/' + withItems, '6/6');
+  /* v44で足した4つは、毎朝の便が動画を取ってくるまで 一覧が空＝えらぶ画面に出ない。数は「動画のあるチャンネル」と同じ */
+  ok('T19-4 えらぶ画面のボタン＝動画のあるチャンネルの数（4つ以上）', nlen('vidPickBtns') === withItems && withItems >= 4, nlen('vidPickBtns') + '/' + withItems);
   eq('T19-5 3つめは シンカリオン', nth('vidPickBtns', 2), 'シンカリオン');
 });
 step('T19b', function(){
@@ -751,7 +761,9 @@ step('T19b', function(){
   state.today.endAt = null;
   setChosenSrc(2, -1);
   render();
-  eq('T19-19 ねるまえタイムのチャンネルは4つ（v38でハムスター2つを足した）', nlen('vidPickBtns'), 4);
+  var withP = 0, pi;
+  for (pi = 0; pi < VIDEO_SOURCES.petit.length; pi++) { if (bakedItemsOf(2, VIDEO_SOURCES.petit[pi].id).length) withP++; }
+  ok('T19-19 ねるまえタイムのチャンネル＝動画のあるチャンネルの数（4つ以上）', nlen('vidPickBtns') === withP && withP >= 4, nlen('vidPickBtns') + '/' + withP);
   reloadPage = _rp;
 });
 
@@ -795,6 +807,8 @@ step('T23', function(){
       found = -1;
       src = VIDEO_SOURCES[kinds[a][1]];
       for (j = 0; j < src.length; j++) { if (src[j].id === HAM[b][0]) found = j; }
+      /* v44（2026-12-12 しげ指示）＝ハムスターは おやすみクエストのあと（ねるまえタイム）だけ */
+      if (kinds[a][0] === 1) { ok('T23-どうがタイム-' + HAM[b][1] + ' 表に無い（v44で ねるまえタイムだけに）', found < 0, found); continue; }
       ok('T23-' + kinds[a][2] + '-' + HAM[b][1] + ' 表にある', found >= 0, found);
       eq('T23-' + kinds[a][2] + '-' + HAM[b][1] + ' 名前', found >= 0 ? src[found].name : '(なし)', HAM[b][1]);
       ok('T23-' + kinds[a][2] + '-' + HAM[b][1] + ' 動画が一覧に入っている', bakedItemsOf(kinds[a][0], HAM[b][0]).length >= 1,
@@ -807,8 +821,8 @@ step('T23', function(){
     render();
     btns = [];
     for (j = 0; j < nlen('vidPickBtns'); j++) btns.push(nth('vidPickBtns', j));
-    ok('T23-' + kinds[a][2] + ' えらぶ画面に ハムスター きなこ', btns.indexOf('ハムスター きなこ') >= 0, btns.join('|'));
-    ok('T23-' + kinds[a][2] + ' えらぶ画面に ハムスター ラブ', btns.indexOf('ハムスター ラブ') >= 0, btns.join('|'));
+    ok('T23-' + kinds[a][2] + ' えらぶ画面の ハムスター きなこ（ねるまえタイムだけ）', (btns.indexOf('ハムスター きなこ') >= 0) === (kinds[a][0] === 2), btns.join('|'));
+    ok('T23-' + kinds[a][2] + ' えらぶ画面の ハムスター ラブ（ねるまえタイムだけ）', (btns.indexOf('ハムスター ラブ') >= 0) === (kinds[a][0] === 2), btns.join('|'));
     eq('T23-' + kinds[a][2] + ' 札は2列', $('vidPickBtns').className, 'two');
   }
   /* 選ぶと そのチャンネルが選ばれる（ねるまえタイムの3つめ＝ハムスター きなこ） */
@@ -1135,6 +1149,261 @@ step('T26', function(){
     state.zukan = keepZ; state.zl = keepZl; state.zlOn = keepOn; ZLx.busy = false; window.ZL = ZLx; ZK_LIST = null;
     save(); hideOverlays();
   }
+});
+
+/* ============================================================
+   T27 v44（2026-12-12 しげ指示）
+   ①チャンネルの入れかえ ②とびらと たっせいの画面を 画面いっぱいに ③まちこ先生の日の えらぶ画面を廃止
+   ④パパに かつと ＋1ぷん ⑤ごはん→しょっきを かたづける ⑥おかえりタイムアタック（10ぷん）
+   ⑦クエスト②の カウントダウン・7じまえ ＋1・8じすぎ マイナス（10ぷんは のこる）
+   ⑧ねるまえタイム 5ふん ⑨おとなのひと の「がめんを みる」「いまの設定」
+   ============================================================ */
+function gohanIdx(list){
+  var i;
+  for (i = 0; i < list.length; i++) { if (list[i].walk) return i; }
+  return -1;
+}
+step('T27a チャンネル', function(){
+  var want = [['UUBYFb5Tynk3s7sy4KI8iJ8w', 'ひよりの むしにっき'], ['UUZR0VxkOib8Ude49P1F3Xiw', 'かんのんざきの はくぶつかん'],
+              ['UUKUlE6-Ezy7CIe7PfKmIM5Q', 'さかなクン'], ['UUk5qA4dVD1vipi6veZ9hewQ', 'でんじろうせんせい']];
+  var i, j, f, names = [];
+  for (i = 0; i < want.length; i++) {
+    f = '';
+    for (j = 0; j < VIDEO_SOURCES.main.length; j++) { if (VIDEO_SOURCES.main[j].id === want[i][0]) f = VIDEO_SOURCES.main[j].name; }
+    eq('T27-1 どうがタイムに ' + want[i][1], f, want[i][1]);
+  }
+  for (j = 0; j < VIDEO_SOURCES.main.length; j++) names.push(VIDEO_SOURCES.main[j].name);
+  ok('T27-2 のりものタウンは入れていない', names.join('|').indexOf('のりもの') < 0, names.join('|'));
+  names = [];
+  for (j = 0; j < VIDEO_SOURCES.petit.length; j++) names.push(VIDEO_SOURCES.petit[j].name);
+  eq('T27-3 ねるまえタイムの並び', names.join('|'), 'たっつんTV|けいのちゃんねる|ハムスター きなこ|ハムスター ラブ|でんじろうせんせい');
+  eq('T27-4 ねるまえタイムは5ふん', state.settings.petitMin, 5);
+});
+step('T27b ごはん→しょっき', function(){
+  var gi, card, bs;
+  setDay(false, 'main2', 'solo');
+  gi = gohanIdx(main2TaskList());
+  ok('T27-10 ごはんの札がある', gi >= 0, gi);
+  CONFIRMLOG = []; ANSWER = true;   /* たちあるかなかった */
+  tap('main2Cards', gi, 'sora');
+  ok('T27-11 まず2択が出る', CONFIRMLOG.length === 1 && CONFIRMLOG[0].indexOf('ごはんの とき') >= 0, CONFIRMLOG.join('|'));
+  ok('T27-12 2択だけでは できたに ならない', !doneOf('main2')[gi]);
+  ok('T27-13 こたえたことが記録される', state.today.walkAsked === true && state.today.walked === false);
+  card = cardAt('main2Cards', gi, 'sora');
+  bs = partBtns(card);
+  eq('T27-14 中のボタンが1つ出る', bs.length, 1);
+  ok('T27-15 そのボタンは しょっきを かたづける', bs[0] && bs[0].textContent.indexOf('しょっきを かたづける') >= 0, bs[0] && bs[0].textContent);
+  ok('T27-16 中のボタンは ひらいている', card.innerHTML.indexOf('c-parts on') >= 0);
+  CONFIRMLOG = [];
+  click(bs[0]);
+  ok('T27-17 しょっきを押すと できた', doneOf('main2')[gi] === true);
+  eq('T27-18 2択は もう出ない', CONFIRMLOG.length, 0);
+  /* とりけすと 2択から やり直し */
+  ANSWER = true;
+  tap('main2Cards', gi, 'sora');
+  ok('T27-19 とりけすと まだに もどる', !doneOf('main2')[gi] && state.today.walkAsked === false);
+  ANSWER = false;   /* たちあるいた */
+  tap('main2Cards', gi, 'sora');
+  ok('T27-20 たちあるいた が記録される', state.today.walked === true && state.today.walkAsked === true);
+  eq('T27-21 どうがタイムは25ふん', rewardMinToday(), 25);
+  /* 休日のごはんも同じ */
+  setDay(true, 'main', 'solo');
+  gi = gohanIdx(mainTaskList());
+  ANSWER = true;
+  tap('mainCards', gi, 'sora');
+  bs = partBtns(cardAt('mainCards', gi, 'sora'));
+  ok('T27-22 休日のごはんにも しょっきを かたづける', bs.length === 1 && bs[0].textContent.indexOf('しょっき') >= 0);
+});
+step('T27c おかえりタイムアタック', function(){
+  var _nm = nowMs, base = 1000000000, off = 0;
+  nowMs = function(){ return base + off; };
+  try {
+    setDay(false, 'main', 'solo');
+    eq('T27-30 見出しは おかえりタイムアタック', txt('hdTitle1'), 'おかえりタイムアタック');
+    eq('T27-31 はかり始める', state.today.taStart, base);
+    off = 61000; updateTimers();
+    ok('T27-32 のこり時間が出る（08:59）', txt('taTimer').indexOf('のこり 08:59') >= 0, txt('taTimer'));
+    ok('T27-33 ごほうびの知らせ', txt('taTimer').indexOf('10ぷんで クリアすると どうが ＋1ぷん') >= 0, txt('taTimer'));
+    off = 9 * 60000 + 59000;
+    ANSWER = true;
+    tapAllSora('main', 'mainCards');
+    ok('T27-34 9ふん59びょうで クリア＝ボーナス', state.today.taBonus === true, state.today.taMs);
+    eq('T27-35 お祝いの見出し', txt('celebTitle'), 'タイムアタック クリア！');
+    ok('T27-36 お祝いに ＋1ぷん', txt('celebLines').indexOf('じかんないに クリア！ どうが ＋1ぷん') >= 0, txt('celebLines'));
+    eq('T27-37 どうがタイムは31ぷん', rewardMinToday(), 31);
+    /* じかんを すぎた日 */
+    off = 0;
+    setDay(false, 'main', 'solo');
+    off = 10 * 60000 + 1000; updateTimers();
+    ok('T27-38 すぎたら のこりを出さず やりきろう', txt('taTimer').indexOf('のこり') < 0 && txt('taTimer').indexOf('さいごまで やりきろう') >= 0, txt('taTimer'));
+    tapAllSora('main', 'mainCards');
+    ok('T27-39 10ぷんを すぎたら ボーナスなし', state.today.taBonus === false, state.today.taMs);
+    ok('T27-40 お祝いは やりきったね（＋は出ない）', txt('celebLines').indexOf('さいごまで やりきったね') >= 0 && txt('celebLines').indexOf('＋') < 0, txt('celebLines'));
+    eq('T27-41 どうがタイムは30ぷんのまま', rewardMinToday(), 30);
+    /* 休日は はからない */
+    off = 0;
+    setDay(true, 'main', 'solo');
+    ok('T27-42 休日は はからない', !state.today.taStart && txt('taTimer') === '', txt('taTimer'));
+    eq('T27-43 休日の見出しは きょうの クエスト', txt('hdTitle1'), 'きょうの クエスト');
+  } finally { nowMs = _nm; }
+});
+step('T27d はやい・おそい', function(){
+  var cases = [[18 * 60 + 59, 31, '7じまえ＝＋1'], [19 * 60, 30, '7じちょうど＝ふえない'], [20 * 60, 30, '8じちょうど＝へらない'],
+               [20 * 60 + 7, 23, '8じ7ふん＝－7'], [20 * 60 + 20, 10, '8じ20ぷん＝10'], [22 * 60, 10, '10じ＝10ぷんは のこる']], i;
+  for (i = 0; i < cases.length; i++) {
+    FAKE_MIN = cases[i][0];
+    setDay(false, 'main2', 'solo');
+    ANSWER = false;   /* おふろ（せんとうではない）・ワークは あとで・ごはんは たちあるいた になるので 下で もどす */
+    tapAllSora('main2', 'main2Cards');
+    state.today.walked = false;
+    eq('T27-5' + i + ' ' + cases[i][2], rewardMinToday(), cases[i][1]);
+  }
+  /* はなまるの うちわけ */
+  FAKE_MIN = 18 * 60 + 30;
+  setDay(false, 'main2', 'solo');
+  ANSWER = true;
+  tapAllSora('main2', 'main2Cards');
+  ok('T27-56 はなまるに 7じまでに おわった ＋1ぷん', txt('celebLines').indexOf('7じまでに おわった ＋1ぷん') >= 0, txt('celebLines'));
+  /* たちあるいて 25、8じを 20ぷん すぎ → 10 */
+  FAKE_MIN = 20 * 60 + 20;
+  setDay(false, 'main2', 'solo');
+  ANSWER = false;
+  tapAllSora('main2', 'main2Cards');
+  eq('T27-57 たちあるいた25から 20ぷん すぎ＝10ぷん', rewardMinToday(), 10);
+  ok('T27-58 ひかれた分は15', txt('celebLines').indexOf('8じを すぎた －15ふん') >= 0, txt('celebLines'));
+  /* 休日は 時刻の ルールが はたらかない */
+  FAKE_MIN = 21 * 60;
+  setDay(true, 'main', 'solo');
+  ANSWER = true;
+  tapAllSora('main', 'mainCards');
+  eq('T27-59 休日は 21:00に おえても へらない（せんとう35）', rewardMinToday(), 35);
+  FAKE_MIN = 17 * 60;
+});
+step('T27e カウントダウン', function(){
+  var _ns = nowSec, sec = 18 * 3600 + 30 * 60 + 5;
+  nowSec = function(){ return sec; };
+  try {
+    setDay(false, 'main2', 'solo');
+    ok('T27-60 8じまでの のこり', txt('q2Timer').indexOf('8じまで あと 1:29:55') >= 0, txt('q2Timer'));
+    ok('T27-61 7じまでの知らせ', txt('q2Timer').indexOf('7じまでに おわると どうが ＋1ぷん') >= 0, txt('q2Timer'));
+    sec = 19 * 3600 + 30 * 60; updateTimers();
+    ok('T27-62 7じを すぎたら 知らせが かわる', txt('q2Timer').indexOf('あと 30:00') >= 0 && txt('q2Timer').indexOf('8じを すぎると どうがが へるよ') >= 0, txt('q2Timer'));
+    sec = 20 * 3600 + 7 * 60 + 30; updateTimers();
+    ok('T27-63 8じを すぎたら へった分と 10ぷんの知らせ', txt('q2Timer').indexOf('8じを すぎたよ') >= 0 && txt('q2Timer').indexOf('－7ふん') >= 0 && txt('q2Timer').indexOf('10ぷんは みられるよ') >= 0, txt('q2Timer'));
+    ok('T27-64 すぎたときは 形も かわる（色だけに頼らない＝ことばが かわる）', $('q2Timer').className.indexOf('over') >= 0);
+    state.today.machiko = true; render();
+    ok('T27-65 まちこ先生の日も カウントダウンは出る', txt('q2Timer').indexOf('8じ') >= 0, txt('q2Timer'));
+  } finally { nowSec = _ns; }
+});
+step('T27f パパに かつと ＋1ぷん', function(){
+  FAKE_MIN = 19 * 60 + 30;   /* はやい・おそいが かからない時刻 */
+  setDay(false, 'main', 'ask');
+  ok('T27-70 聞く画面に かつと どうが ＋1ぷん', txt('vsAskNote') === 'かつと どうが ＋1ぷん', txt('vsAskNote'));
+  click($('btnVsYes'));
+  state.today.taSkip = true; state.today.taStart = null;   /* タイムアタックの分を まぜない */
+  ANSWER = true;
+  tapAllSora('main', 'mainCards');
+  eq('T27-71 クエスト①で かった', winnerOf('main'), 'sora');
+  ok('T27-72 お祝いに パパに かった ＋1ぷん', txt('celebLines').indexOf('パパに かった！ どうが ＋1ぷん') >= 0, txt('celebLines'));
+  click($('btnVsNo'));
+  ANSWER = false;
+  tapAllSora('main2', 'main2Cards');
+  state.today.walked = false;
+  eq('T27-73 かったのは1つ＝31ぷん', rewardMinToday(), 31);
+  /* パパが かった日は ふえない */
+  setDay(false, 'main');
+  state.today.taSkip = true; state.today.taStart = null;
+  tapAllPapa('main', 'mainCards');
+  tapAllSora('main', 'mainCards');
+  eq('T27-74 パパが かった日は ふえない', rewardBaseToday(), 30);
+  /* きょうそうを えらばなかった日も ふえない */
+  setDay(false, 'main', 'solo');
+  state.today.taSkip = true; state.today.taStart = null;
+  tapAllSora('main', 'mainCards');
+  eq('T27-75 えらばなかった日は ふえない', rewardBaseToday(), 30);
+  /* 朝の かちは ふえない */
+  setDay(false, 'morning');
+  state.today.win = { morning: 'sora' };
+  eq('T27-76 朝の かちは どうがに ふえない', rewardBaseToday(), 30);
+  /* おやすみクエスト */
+  setDay(false, 'after', 'ask');
+  ok('T27-77 おやすみクエストの知らせ', txt('vsAskNote') === 'かつと ねるまえの どうが ＋1ぷん', txt('vsAskNote'));
+  click($('btnVsYes'));
+  ANSWER = true;
+  tapAllSora('after', 'afterCards');
+  eq('T27-78 ねるまえタイムは6ぷん', petitMinToday(), 6);
+  ok('T27-79 お祝いに 6ぷん', txt('celebLines').indexOf('ピタゴラタイム 6ぷん！') >= 0, txt('celebLines'));
+  setDay(false, 'after', 'solo');
+  tapAllSora('after', 'afterCards');
+  ok('T27-80 そらだけの日は 5ふん', petitMinToday() === 5 && txt('celebLines').indexOf('ピタゴラタイム 5ふん！') >= 0, txt('celebLines'));
+  click($('btnCeleb'));
+  eq('T27-81 ねるまえタイムの長さ', videoConf().minutes, 5);
+  setDay(false, 'morning', 'ask');
+  eq('T27-82 朝の聞く画面には 知らせを出さない', txt('vsAskNote'), '');
+  FAKE_MIN = 17 * 60;
+});
+step('T27g 画面いっぱい', function(){
+  var ids = ['fitWelcome', 'fitVs', 'fitMorningEnd', 'fitNight', 'fitCeleb'], i, el, r;
+  var vw = window.innerWidth, vh = window.innerHeight;
+  function chk(name, id){
+    el = $(id); r = el.getBoundingClientRect();
+    ok('T27-9 ' + name + ' 大きさを そろえた', (el.style.transform || el.style.webkitTransform || '').indexOf('scale(') === 0, el.style.transform);
+    ok('T27-9 ' + name + ' 画面から はみ出さない', r.right <= vw + 1 && r.bottom <= vh + 1 && r.left >= -1 && r.top >= -1,
+       Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.right) + ',' + Math.round(r.bottom) + ' / ' + vw + 'x' + vh);
+    ok('T27-9 ' + name + ' はばか高さの どちらかが 画面の8わり以上', r.width >= vw * 0.8 || (r.bottom - r.top) >= (vh - r.top) * 0.8 || (el.style.transform || '').indexOf('scale(2.6') === 0,
+       Math.round(r.width) + 'x' + Math.round(r.height));
+  }
+  setDay(false, 'welcome'); chk('おかえりなさい', 'fitWelcome');
+  setDay(false, 'main', 'ask'); chk('パパと きょうそう する？', 'fitVs');
+  setDay(false, 'morningEnd'); morningDrawn = ''; render(); chk('いってらっしゃい', 'fitMorningEnd');
+  setDay(false, 'night'); nightDrawn = ''; render(); chk('おやすみ', 'fitNight');
+  /* 行が いちばん多い はなまる（せんとう・たちあるき・タイムアタック・パパ・ワークあとで・8じすぎ） */
+  setDay(false, 'celeb1');
+  state.today.sento = true; state.today.walked = true; state.today.taBonus = true; state.today.workLater = true;
+  state.today.win = { main: 'sora', main2: 'sora' }; state.today.finishMin = 20 * 60 + 5;
+  render(); chk('はなまる（行が多い）', 'fitCeleb');
+  ok('T27-95 はなまるの行は9つ', $('celebLines').childNodes.length === 9, $('celebLines').childNodes.length);
+  hideOverlays();
+});
+step('T27h おとなのひと の がめんを みる', function(){
+  var before, raw0, i, key, bad = [], n;
+  setDay(false, 'main2', 'solo');
+  state.today.doneMain2 = [true]; save();
+  before = JSON.stringify(state);
+  raw0 = window.localStorage.getItem(LS_KEY);
+  openSettings();
+  n = $('pvList').childNodes.length;
+  ok('T27-100 プレビューのボタンが 画面の数だけ出る', n === PV_LIST.length && n >= 20, n);
+  ok('T27-101 いまの設定に しょっきを かたづける', txt('confInfo').indexOf('しょっきを かたづける') >= 0);
+  ok('T27-102 いまの設定に 新しいチャンネル', txt('confInfo').indexOf('ひよりの むしにっき') >= 0 && txt('confInfo').indexOf('さかなクン') >= 0);
+  ok('T27-103 いまの設定に 時間のルール', txt('confInfo').indexOf('10分以内にクリア ＋1分') >= 0 && txt('confInfo').indexOf('最低 10分は見られる') >= 0, txt('confInfo').slice(0, 300));
+  click($('pvList').childNodes[0]);
+  ok('T27-104 押すと プレビューが始まる', pvSnap !== null && $('pvBar').style.display === 'block');
+  ok('T27-105 設定は とじる', $('ovSettings').className === 'ov');
+  for (i = 0; i < PV_LIST.length; i++) {
+    key = PV_LIST[i][0];
+    try { pvStart(key); } catch (e) { bad.push(key + ':' + e); }
+    if (window.localStorage.getItem(LS_KEY) !== raw0) bad.push(key + ':端末の記録が変わった');
+  }
+  eq('T27-106 どの画面も 例外なく開き、端末の記録は変わらない', bad.join('|'), '');
+  pvStart('celeb1');
+  ok('T27-107 はなまるの見本が出る', state.today.phase === 'celeb1' && $('ovCeleb').className.indexOf('on') >= 0 && txt('celebTitle') === 'はなまる！');
+  pvStart('taClear');
+  eq('T27-108 タイムアタック クリアの見本', txt('celebTitle'), 'タイムアタック クリア！');
+  pvStart('main2');
+  tapAllSora('main2', 'main2Cards');   /* プレビューの中で進めても */
+  click($('pvBar'));
+  ok('T27-109 おわると もとの記録に もどる', JSON.stringify(state) === before, state.today.phase);
+  ok('T27-110 端末の記録も そのまま', window.localStorage.getItem(LS_KEY) === raw0);
+  ok('T27-111 おわるボタンは きえ、設定へ もどる', $('pvBar').style.display === 'none' && $('ovSettings').className.indexOf('on') >= 0 && pvSnap === null);
+  /* おわったあとは ふつうに保存できる */
+  state.today.sento = true; save();
+  ok('T27-112 おわったあとは 保存できる', window.localStorage.getItem(LS_KEY) !== raw0);
+  /* プレビュー中の長押し＝おわらせる */
+  pvStart('night');
+  holdStart();
+  ok('T27-113 プレビュー中の長押しは プレビューを おわらせる', pvSnap === null && $('pvBar').style.display === 'none');
+  hideOverlays();
 });
 
 /* ---- 結果 ---- */

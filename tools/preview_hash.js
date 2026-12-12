@@ -8,10 +8,17 @@
    #main2-machiko＝まちこ先生の日の クエスト②。
    #after-later＝ワークを「あとで」にした日の おやすみクエスト（札が1枚ふえる）。
    #video1＝どうがタイムの えらぶ画面／#video2＝ねるまえタイムの えらぶ画面。
+   #pv=<なまえ>＝おとなのひと の「がめんを みる」と同じ見本を開く（v44）。なまえは index.html の PV_LIST。
+     例 #pv=celeb1 / #pv=taClear / #pv=main2Late　／　#pv=set＝おとなのひと の画面
    index.html 本体はさわらない。音は mkpage.py の無音化で出ない。 */
 (function(){
   var raw = (location.hash || '').replace('#', '');
   if (!raw) return;
+  if (raw.indexOf('pv=') === 0) {
+    if (raw === 'pv=set') openSettings();
+    else pvStart(raw.slice(3));
+    return;
+  }
   var parts = raw.split('-'), h = parts[0], opt = parts[1] || '';
   var rest = (h === 'rest' || h === 'restmorning');
   calcRestDay = function(){ return rest; };
