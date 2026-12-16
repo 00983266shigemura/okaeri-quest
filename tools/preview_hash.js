@@ -10,6 +10,7 @@
    #video1＝どうがタイムの えらぶ画面／#video2＝ねるまえタイムの えらぶ画面。
    #pv=<なまえ>＝おとなのひと の「がめんを みる」と同じ見本を開く（v44）。なまえは index.html の PV_LIST。
      例 #pv=celeb1 / #pv=taClear / #pv=main2Late　／　#pv=set＝おとなのひと の画面
+     むしずかんの なかま5つ（v45）＝#pv=zukan_kabuto / #pv=zukan_kuwagata / #pv=zukan_kouchuu / #pv=zukan_tokage / #pv=zukan_hoka
    index.html 本体はさわらない。音は mkpage.py の無音化で出ない。 */
 (function(){
   var raw = (location.hash || '').replace('#', '');

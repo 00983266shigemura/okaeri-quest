@@ -80,10 +80,14 @@ def main():
     # 1対1（表に無い絵も不合格）。どれも 200×200 の PNG・透明なし（色の型 2＝RGB）。
     zl = io.open(os.path.join(REPO, 'src', 'zlink.js'), encoding='utf-8').read()
     n_common = 0
-    for key, sub, want_n in (('MAIN', 'z', 44), ('OTHER', 'zo', 10)):
-        mm = re.search(r"Z\." + key + r" = \[([^\]]*)\]", zl)
-        zids = re.findall(r"'([a-z_]+)'", mm.group(1)) if mm else []
-        if len(zids) != want_n:
+    # v45＝共通の108ひき。img/zo は Z.OTHER（64）＝Z.OTHER_OLD（前の10）＋Z.ADD（足した54）。
+    for keys, sub, want_n in ((('MAIN',), 'z', 44), (('OTHER_OLD', 'ADD'), 'zo', 64)):
+        zids = []
+        for key in keys:
+            mm = re.search(r"Z\." + key + r" = \[([^\]]*)\]", zl)
+            zids += re.findall(r"'([a-z0-9_]+)'", mm.group(1)) if mm else []
+        key = '+'.join(keys)
+        if len(zids) != want_n or len(set(zids)) != want_n:
             ng.append(u'zlink.js の Z.%s が %d ではない（%d）' % (key, want_n, len(zids)))
         d = os.path.join(REPO, 'img', sub)
         have_z = set(f for f in os.listdir(d) if f.endswith('.png')) if os.path.isdir(d) else set()
@@ -110,7 +114,7 @@ def main():
             print('  - ' + line)
         return 1
 
-    print('PASS: むしずかん %d種・絵 %d枚 が過不足なく そろっています（共通の54ひきの絵 %d枚＝img/z と img/zo も）' % (len(ids), len(want), n_common))
+    print('PASS: むしずかん %d種・絵 %d枚 が過不足なく そろっています（共通の108ひきの絵 %d枚＝img/z と img/zo も）' % (len(ids), len(want), n_common))
     return 0
 
 

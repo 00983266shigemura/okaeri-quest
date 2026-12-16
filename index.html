@@ -335,30 +335,35 @@ body.bigvid .v-seek {
 
 /* むしずかん（あつめた虫はカラー・まだの虫は黒いシルエット）。
    色だけに頼らない＝枠の線（点線／実線）と名前の文字でも「あつめた／まだ」が分かる。 */
-#scrZukan .zkMsg { text-align:center; font-size:20px; line-height:1.7; margin:2px 0 10px; }
+#scrZukan .zkMsg { text-align:center; font-size:20px; line-height:34px; margin:2px 0 6px; }
+#scrZukan .zkMsg div { display:inline-block; margin:0 10px; }
 #scrZukan .zkMsg .sp { color:#0072B2; font-weight:bold; }
-/* v41＝ずかんの つながり（6本 共通の 54ひき）。1ページ12ひき（よこ6×たて2）で、左右の ← → で ページを めくる。
-   横置き 1024×640 の1画面に収める（K2）＝枠を よこ6つに ならべ、絵は104px。押したときの大きな絵は 330px のまま。 */
+/* v45＝ずかんの つながり（6本 共通の 108ひき）を なかま5つで きりかえる。ページめくり（← →）は やめた。
+   左に なかまの ボタン5つ（たて）・右に その なかまの ます目（よこ9×たて4まで＝いちばん多い クワガタ35ひき）。
+   横置き 1024×640 の1画面に収める（K2）＝1ます 92×92（絵54px・なまえ2ぎょう）。押したときの大きな絵は 330px のまま。
+   えらんでいる なかまは 色だけでなく 太い枠と 下線でも わかる。 */
 .zkWrap { display:table; margin:0 auto; }
-.zkWrap .zkCell { display:table-cell; vertical-align:middle; }
-.zkGrid { max-width:792px; margin:0 auto; text-align:center; }
-.zkArrow {
-  width:76px; padding:18px 0; margin:0 4px; text-align:center; cursor:pointer;
-  border:3px solid #0072B2; border-radius:16px; background:#fff; color:#0072B2; font-weight:bold;
+.zkWrap .zkCell { display:table-cell; vertical-align:top; }
+.zkCats { width:120px; margin-right:8px; }
+.zkCat {
+  display:block; width:120px; height:70px; margin:0 0 6px; padding:10px 2px 0; text-align:center; cursor:pointer;
+  border:3px solid #0072B2; border-radius:14px; background:#fff; color:#0072B2; font-weight:bold; overflow:hidden;
 }
-.zkArrow .ar { display:block; font-size:34px; line-height:1.1; }
-.zkArrow .tx { display:block; font-size:16px; }
-.zkArrow.press { -webkit-transform:scale(0.92); transform:scale(0.92); }
-.zkPage { text-align:center; font-size:16px; color:#777; margin-top:2px; }
+.zkCat .nm { display:block; font-size:13px; line-height:20px; white-space:nowrap; }
+.zkCat .ct { display:block; font-size:15px; line-height:22px; }
+.zkCat.cur { border:5px solid #004a75; padding-top:8px; background:#0072B2; color:#fff; }
+.zkCat.cur .nm { text-decoration:underline; }
+.zkCat.press { -webkit-transform:scale(0.92); transform:scale(0.92); }
+.zkGrid { width:864px; margin:0 auto; text-align:center; }
 #scrZukan .v-center { padding:6px 10px; }
 .zkSlot {
-  display:inline-block; width:124px; margin:4px; padding:5px 3px 5px;
-  border:3px dashed #ccc; border-radius:16px; background:#fafafa; vertical-align:top;
+  display:inline-block; width:92px; height:92px; margin:2px; padding:3px 0 0; overflow:hidden;
+  border:3px dashed #ccc; border-radius:12px; background:#fafafa; vertical-align:top;
 }
-.zkSlot img { display:block; width:104px; height:104px; margin:0 auto; }
+.zkSlot img { display:block; width:54px; height:54px; margin:0 auto; }
 /* まだの虫＝共通の絵には影絵のファイルが無いので、きいて まる と同じ CSS の filter で黒くする */
 img.sil { -webkit-filter:brightness(0); filter:brightness(0); opacity:0.3; }
-.zkSlot .zkName { font-size:13px; line-height:1.3; color:#8a8a8a; margin-top:2px; min-height:34px; }
+.zkSlot .zkName { font-size:10.5px; line-height:13px; color:#8a8a8a; margin-top:1px; height:26px; overflow:hidden; }
 .zkSlot.got { border:3px solid #E69F00; background:#FFF6DC; }
 .zkSlot.got .zkName { color:#3a3a3a; font-weight:bold; }
 /* ぜんぶ そろった日から、枠の色が変わって「かんせいした ずかん」になる */
@@ -642,11 +647,9 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
   </div>
   <div class="zkMsg" id="zkMsg"></div>
   <div class="zkWrap">
-    <div class="zkCell"><div class="zkArrow" id="zkPrev"><span class="ar">←</span><span class="tx">まえ</span></div></div>
+    <div class="zkCell"><div class="zkCats" id="zkCats"></div></div>
     <div class="zkCell"><div class="zkGrid" id="zkGrid"></div></div>
-    <div class="zkCell"><div class="zkArrow" id="zkNext"><span class="ar">→</span><span class="tx">つぎ</span></div></div>
   </div>
-  <div class="zkPage" id="zkPage"></div>
   <div class="v-center">
     <button class="bigBtn orange" id="btnZukanGo">おやすみへ ▶</button>
   </div>
@@ -767,7 +770,7 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
 (function (global) {
   'use strict';
   var Z = global.ZL = {};
-  Z.VERSION = 3;
+  Z.VERSION = 4;
   Z.URL = 'https://script.google.com/macros/s/AKfycbyUavPjfGbsZUjDVUs_3mlpGaVlXn9FOWO_3sJg2-ZfXu6bgM7JLF3AWRI7DlnXlDXjrw/exec';
   Z.NS = 'main';
   Z.TIMEOUT = 20000;
@@ -782,9 +785,49 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
     'tenaga_kogane', 'kanabun', 'yamato_tamamushi', 'gengorou', 'genji_botaru',
     'gomadara_kamikiri', 'ruriboshi_kamikiri', 'oo_osamushi', 'hanmyou', 'midori_senchikogane',
     'daikoku_kogane', 'sukarabe', 'oozoumushi', 'mizusumashi'];
-  /* そのほか＝44種に いない 生き物（同じ 生き物は 1つ） */
-  Z.OTHER = ['kabutomushi', 'erefasu_zoukabuto', 'sakana', 'katatsumuri', 'tentoumushi', 'kotori', 'imomushi', 'kaeru', 'chou', 'zou'];
+  /* そのほか＝44種に いない 生き物（同じ 生き物は 1つ）。
+     前の 10 は 版2 から（Z.OTHER_OLD）。後ろの 54 は 版4（2026-12-17・ずかんを 100 へ）で 足した 生き物（Z.ADD）＝
+     納品の 番号 47〜100 の 並び・記号は 納品の ファイル名。番号 45 エレファスゾウカブト と 46 カブトムシ は 前の 10 に いる（足さない）
+     ＝ずかん 100（44種＋カブトムシ＋エレファス＋54）と、前から いる 8ひき（さかな〜ぞう）で 108。並びは 変えない（後ろへ 足すだけ） */
+  Z.OTHER_OLD = ['kabutomushi', 'erefasu_zoukabuto', 'sakana', 'katatsumuri', 'tentoumushi', 'kotori', 'imomushi', 'kaeru', 'chou', 'zou'];
+  Z.ADD = ['dynastes_tityus', 'oryctes_nasicornis', 'strategus_aloeus', 'xylotrupes_gideon', 'chalcosoma_moellenkampi',
+    'golofa_porteri', 'megasoma_mars', 'dynastes_hyllus', 'dynastes_maya', 'megasoma_gyas',
+    'enema_pan', 'augosoma_hippocrates', 'phileurus_truncatus', 'golofa_claviger',
+    'lamprima_adolphinae', 'cyclommatus_metallifer', 'odontolabis_mouhotii', 'prosopocoilus_savagei', 'lucanus_elaphus',
+    'platycerus_acuticollis', 'prosopocoilus_zebra', 'mesotopus_regius', 'hexarthrius_parryi', 'homoderus_gladiator',
+    'chiasognathus_grantii', 'dorcus_curvidens', 'sphaenognathus_feisthamelii', 'prosopocoilus_hasterti', 'rhaetulus_crenatus',
+    'lamprima_aurata',
+    'coccinella_septempunctata', 'popillia_japonica', 'leptinotarsa_decemlineata', 'acrocinus_longimanus', 'batocera_lineolata',
+    'aromia_bungii', 'trachelophorus_giraffa', 'curculio_glandium', 'chrysina_resplendens', 'dicronorhina_derbyana',
+    'nicrophorus_japonicus', 'buprestis_novemmaculata',
+    'plestiodon_japonicus', 'takydromus_tachydromoides', 'gekko_japonicus', 'eublepharis_macularius',
+    'cynops_pyrrhogaster', 'cynops_ensicauda', 'salamandra_salamandra', 'ambystoma_mexicanum',
+    'dryophytes_japonicus', 'bufo_japonicus', 'pelophylax_nigromaculatus', 'oophaga_pumilio'];
+  Z.OTHER = Z.OTHER_OLD.concat(Z.ADD);
   Z.ALLOW = Z.MAIN.concat(Z.OTHER);
+  /* なかまわけ（ずかんの 画面の きりかえ＝1がめんに 1つの なかま）。[記号, 子の 画面に 出す なまえ] */
+  Z.CATS = [['kabuto', 'カブトムシ'], ['kuwagata', 'クワガタ'], ['kouchuu', 'こうちゅう'], ['tokage', 'トカゲと カエル'], ['hoka', 'そのほか']];
+  /* なかまの 引き方＝並び（Z.ALLOW）の 位置で 決まる。44種＝カブト 10・クワガタ 19・こうちゅう 15／前の 10＝カブトムシと エレファスは カブト・ほか 8 は そのほか／
+     足した 54＝カブト 14・クワガタ 16・こうちゅう 12・トカゲと カエル 12 */
+  Z.catOf = function (id) {
+    var i = idx(Z.ALLOW, id);
+    if (i < 0) { return ''; }
+    if (i < 10) { return 'kabuto'; }
+    if (i < 29) { return 'kuwagata'; }
+    if (i < 44) { return 'kouchuu'; }
+    if (i < 46) { return 'kabuto'; }
+    if (i < 54) { return 'hoka'; }
+    if (i < 68) { return 'kabuto'; }
+    if (i < 84) { return 'kuwagata'; }
+    if (i < 96) { return 'kouchuu'; }
+    return 'tokage';
+  };
+  /* 1つの なかまの 記号（並びは Z.ALLOW） */
+  Z.inCat = function (cat) {
+    var out = [], i;
+    for (i = 0; i < Z.ALLOW.length; i++) { if (Z.catOf(Z.ALLOW[i]) === cat) { out.push(Z.ALLOW[i]); } }
+    return out;
+  };
   /* なまえ（子の 画面に 出す＝ひらがな・カタカナだけ）。並びは Z.ALLOW と 同じ */
   Z.NAMES = ['ヘラクレスオオカブト', 'コーカサスオオカブト', 'アトラスオオカブト', 'ネプチューンオオカブト', 'サタンオオカブト',
     'グラントシロカブト', 'ゴホンヅノカブト', 'アクティオンゾウカブト', 'ケンタウルスオオカブト', 'サイカブト',
@@ -795,10 +838,23 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
     'テナガコガネ', 'カナブン', 'ヤマトタマムシ', 'ゲンゴロウ', 'ゲンジボタル',
     'ゴマダラカミキリ', 'ルリボシカミキリ', 'オオオサムシ', 'ハンミョウ', 'ミドリセンチコガネ',
     'ダイコクコガネ', 'スカラベ', 'オオゾウムシ', 'ミズスマシ',
-    'かぶとむし', 'エレファスゾウカブト', 'さかな', 'かたつむり', 'てんとうむし', 'ことり', 'いもむし', 'かえる', 'ちょう', 'ぞう'];
+    'かぶとむし', 'エレファスゾウカブト', 'さかな', 'かたつむり', 'てんとうむし', 'ことり', 'いもむし', 'かえる', 'ちょう', 'ぞう',
+    'ティティウスシロカブト', 'ヨーロッパサイカブト', 'アロエウスミツノカブト', 'ギデオンヒメカブト', 'モーレンカンプオオカブト',
+    'ポルテリタテヅノカブト', 'マルスゾウカブト', 'ヒルスシロカブト', 'マヤシロカブト', 'ギアスゾウカブト',
+    'パンカブト', 'ガボンオオカブト', 'フィレウルストルンカトゥス', 'クラビゲールタテヅノカブト',
+    'パプアキンイロクワガタ', 'メタリフェルホソアカクワガタ', 'モウホウツヤクワガタ', 'サバゲノコギリクワガタ', 'エラフスミヤマクワガタ',
+    'コルリクワガタ', 'ゼブラノコギリクワガタ', 'レギウスオオツヤクワガタ', 'セアカフタマタクワガタ', 'グラディアトールメンガタクワガタ',
+    'チリクワガタ', 'クルビデンスオオクワガタ', 'フェイスタメルシワバネクワガタ', 'ハスタートノコギリクワガタ', 'シカクワガタ',
+    'アウラタキンイロクワガタ',
+    'ナナホシテントウ', 'マメコガネ', 'コロラドハムシ', 'テナガカミキリ', 'シロスジカミキリ',
+    'クビアカツヤカミキリ', 'キリンクビナガオトシブミ', 'ヨーロッパのシギゾウムシ', 'レスプレンデンスプラチナコガネ', 'シロヘリオオツノカナブン',
+    'ヤマトモンシデムシ', 'ヨーロッパのマダラタマムシ',
+    'ニホントカゲ', 'ニホンカナヘビ', 'ニホンヤモリ', 'ヒョウモントカゲモドキ',
+    'アカハライモリ', 'シリケンイモリ', 'ファイアサラマンダー', 'メキシコサンショウウオ',
+    'ニホンアマガエル', 'ニホンヒキガエル', 'トノサマガエル', 'イチゴヤドクガエル'];
   Z.nameOf = function (id) { var i = idx(Z.ALLOW, id); return i >= 0 ? Z.NAMES[i] : ''; };
   /* かいせつ（ずかんの 1ぴきを おしたときに 出す 3ぎょう＝みため・おもしろい こと・すむ ところ。子の 画面＝ひらがな・カタカナだけ）。並びは Z.ALLOW と 同じ。
-     44種は きいて まる の かいせつ（v21）と 同じ文。そのほか10は 版3で 足した（かぶとむし・エレファスは おかえり の 1ぎょうが 元） */
+     44種は きいて まる の かいせつ（v21）と 同じ文。前の そのほか10は 版3で 足した（かぶとむし・エレファスは おかえり の 1ぎょうが 元）。足した 54 は 版4 */
   Z.DESC = [
     ['せかいで いちばん からだの ながい カブトムシ。', 'あたまと むねの 2ほんの つので、あいてを はさむよ。', 'みなみアメリカの もりに すんでいるよ。'],
     ['つのが 3ぼん ある、アジアで いちばん おおきな カブトムシ。', 'くろい からだは、ひかりで みどりいろに ひかるよ。', 'インドネシアや マレーシアの もりに すんでいるよ。'],
@@ -853,7 +909,62 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
     ['ちょうや がの こども。', 'はっぱを たくさん たべて おおきく なるよ。', 'さなぎに なって、やがて はねが はえるよ。'],
     ['ぴょんと とおくまで とべる いきもの。', 'こどもの ときは おたまじゃくしで、みずの なかで くらすよ。', 'たんぼや いけの ちかくに すんでいるよ。'],
     ['きれいな はねで ひらひら とぶ むし。', 'ながい くちで はなの みつを すうよ。', 'こどもの ときは いもむしだよ。'],
-    ['はなが ながい、りくで いちばん おおきな どうぶつ。', 'はなで みずを すったり、ものを つかんだり するよ。', 'アフリカや アジアに すんでいるよ。']];
+    ['はなが ながい、りくで いちばん おおきな どうぶつ。', 'はなで みずを すったり、ものを つかんだり するよ。', 'アフリカや アジアに すんでいるよ。'],
+    /* ここから 版4 で 足した 54（Z.ADD の 並び）。絵の みためと 合わせて 書いた（しげ 未確認） */
+    ['きいろっぽい はねに、くろい てんてんが あるよ。', 'この えは めす。めすには ながい つのが ないよ。', 'アメリカの ひがしの もりに すんでいるよ。'],
+    ['あたまに、サイの ような つのが 1ぽん。', 'つやつやした くりいろの からだだよ。', 'ヨーロッパの もりに すんでいるよ。'],
+    ['むねに つのが 3ぼん ある カブトムシ。', 'えいごでは、おうしの カブトムシと よばれるよ。', 'アメリカの みなみから みなみアメリカに すんでいるよ。'],
+    ['この えは めす。めすには つのが ないよ。', 'おすは、うえと したの つので あいてを はさむよ。', 'アジアの みなみの もりに すんでいるよ。'],
+    ['つのが 3ぼん ある、コーカサスオオカブトの なかま。', 'むねの 2ほんの つのは、ほそくて まっすぐ のびるよ。', 'ボルネオという しまの もりに すんでいるよ。'],
+    ['ほそながい つのが、うえに すっと たっているよ。', 'まえあしが ながくて、きに のぼるのが じょうず。', 'みなみアメリカの やまの もりに すんでいるよ。'],
+    ['くろくて つやつや ひかる、おおきな ゾウカブト。', 'ゾウカブトの なかまだけれど、からだに けが ないよ。', 'みなみアメリカの アマゾンの もりに すんでいるよ。'],
+    ['ちゃいろっぽい からだの、シロカブトの なかま。', 'この えは めす。おすには ながい つのが あるよ。', 'メキシコなどの やまの もりに すんでいるよ。'],
+    ['きいろっぽい はねの、ヘラクレスオオカブトの なかま。', 'マヤという なまえは、すんでいる ところから ついたよ。', 'メキシコや グアテマラの もりに すんでいるよ。'],
+    ['からだじゅうに、きいろっぽい けが はえているよ。', 'あたまの つのが、ながく まえに のびるよ。', 'ブラジルの もりに すんでいるよ。'],
+    ['あたまの ながい つのが、うしろへ ぐっと そるよ。', 'こい ちゃいろの、がっしりした カブトムシ。', 'メキシコから みなみアメリカに すんでいるよ。'],
+    ['くろい からだに、まえへ のびる つのが あるよ。', 'ケンタウルスオオカブトの なかまだよ。', 'アフリカの ガボンなどの もりに すんでいるよ。'],
+    ['くろくて、はねに たての すじが ならぶよ。', 'あたまに ちいさな つのが ある、カブトムシの なかま。', 'アメリカの みなみから みなみアメリカに すんでいるよ。'],
+    ['むねの つのの さきが、ぷくっと ふくらんでいるよ。', 'あたまと むねの つのが、うえに むかって たつよ。', 'みなみアメリカの やまの もりに すんでいるよ。'],
+    ['みどりや あおや むらさきに ひかる、ちいさな クワガタ。', 'おすは あごで くさの くきを きって、しるを のむよ。', 'ニューギニアという しまの やまに すんでいるよ。'],
+    ['きんぞくの ように ひかる、ほそい クワガタ。', 'あごが、からだより ながく なる ことも あるよ。', 'インドネシアの スラウェシという しまなどに すんでいるよ。'],
+    ['つやつや ひかる、がっしりした クワガタ。', 'はねは、きいろっぽい ちゃいろだよ。', 'タイや ラオスなどの もりに すんでいるよ。'],
+    ['オレンジいろと くろの もようが きれいな クワガタ。', 'ノコギリクワガタの なかまだよ。', 'アフリカの もりに すんでいるよ。'],
+    ['シカの つのの ような、おおきな あごの クワガタ。', 'アメリカで いちばん おおきな クワガタだよ。', 'アメリカの ひがしの もりに すんでいるよ。'],
+    ['あおく ひかる、とても ちいさな クワガタ。', 'からだは 1センチくらい。はるに、きの しんめに あつまるよ。', 'にほんの ブナの もりに すんでいるよ。'],
+    ['オレンジいろと くろの しまもようの クワガタ。', 'シマウマを えいごで ゼブラと いうよ。', 'アジアの みなみの もりに すんでいるよ。'],
+    ['くろく ぴかぴかに ひかる、おおきな クワガタ。', 'タランドゥスオオツヤクワガタに よく にているよ。', 'アフリカの にしの もりに すんでいるよ。'],
+    ['せなかの はねが、オレンジっぽい いろの クワガタ。', 'あごの さきが、ふたつに わかれているよ。', 'アジアの みなみの もりに すんでいるよ。'],
+    ['オレンジっぽい からだに、くろい もようの クワガタ。', 'メンガタクワガタの なかまだよ。', 'アフリカの もりに すんでいるよ。'],
+    ['あごが とても ながくて、さきが したに まがるよ。', 'ながい あごで あいてを もちあげて、きから おとすよ。', 'みなみアメリカの チリなどの もりに すんでいるよ。'],
+    ['くろくて がっしりした、オオクワガタの なかま。', 'あごが うちがわに ぐっと まがっているよ。', 'アジアの やまの もりに すんでいるよ。'],
+    ['はねに、こまかい しわが ある クワガタ。', 'からだは、10えんだまの ような いろに ひかるよ。', 'みなみアメリカの たかい やまに すんでいるよ。'],
+    ['くろい はねの ふちが、オレンジいろの クワガタ。', 'ノコギリクワガタの なかまだよ。', 'ソロモンしょとうという みなみの しまに すんでいるよ。'],
+    ['あごが、シカの つのの ように えだわかれ するよ。', 'あごは うえに むかって そりかえるよ。', 'たいわんや アジアの やまの もりに すんでいるよ。'],
+    ['きんいろや あかや みどりに ひかる、ちいさな クワガタ。', 'パプアキンイロクワガタの なかまだよ。', 'オーストラリアに すんでいるよ。'],
+    ['あかい はねに、くろい てんが 7つ あるよ。', 'アブラムシを たくさん たべるよ。', 'にほんの のはらや はたけに すんでいるよ。'],
+    ['みどりの あたまに、ちゃいろの はねの ちいさな コガネムシ。', 'マメや ブドウの はっぱを たべるよ。', 'にほんの のはらや はたけに すんでいるよ。'],
+    ['きいろい はねに、くろい すじが 10ぽん あるよ。', 'ジャガイモの はっぱが だいすきだよ。', 'アメリカや ヨーロッパの はたけに すんでいるよ。'],
+    ['おすの まえあしは、からだより ずっと ながいよ。', 'くろと あかと きいろの、はでな もようが あるよ。', 'メキシコから みなみアメリカの もりに すんでいるよ。'],
+    ['にほんで いちばん おおきな カミキリムシ。', 'はねの もようは、いきている ときは きいろっぽいよ。', 'にほんの クヌギや クリの はやしに すんでいるよ。'],
+    ['くろく つやつやの からだで、くびの ところが あかいよ。', 'サクラや モモの きを よわらせるよ。みつけたら おとなに しらせよう。', 'もとは ちゅうごくなどの むし。にほんでも ふえているよ。'],
+    ['キリンの ように、くびが とても ながいよ。', 'めすは はっぱを まいて、たまごの ゆりかごを つくるよ。', 'マダガスカルという しまに すんでいるよ。'],
+    ['くちが、ほそい ストローの ように ながく のびているよ。', 'ながい くちで ドングリに あなを あけて、たまごを うむよ。', 'ヨーロッパの もりに すんでいるよ。'],
+    ['きんいろに ぴかぴか ひかる コガネムシ。', 'かがみの ように、まわりが うつるほど ひかるよ。', 'コスタリカや パナマの やまの もりに すんでいるよ。'],
+    ['みどりに ひかる からだに、しろい すじが あるよ。', 'おすの あたまには、ひらたい つのが あるよ。', 'アフリカの もりに すんでいるよ。'],
+    ['くろい からだに、オレンジいろの もようが あるよ。', 'しんだ どうぶつを つちに うめて、こどもの ごはんに するよ。', 'にほんの のはらや かわらに すんでいるよ。'],
+    ['くろい からだに、きいろい もようが あるよ。', 'ようちゅうは、マツの きの なかで そだつよ。', 'ヨーロッパの マツの もりに すんでいるよ。'],
+    ['こどもの ときは、しっぽが あおく ひかるよ。', 'てきに つかまると、しっぽを きって にげるよ。', 'にほんの にわや いしがきに すんでいるよ。'],
+    ['しっぽが とても ながい、ちゃいろの トカゲ。', 'からだは かさかさで、つやが ないよ。', 'にほんの くさむらや にわに すんでいるよ。'],
+    ['ゆびの うらで、かべや ガラスに ぴたっと くっつくよ。', 'よるに、あかりに あつまる むしを たべるよ。', 'にほんの いえの ちかくに すんでいるよ。'],
+    ['きいろい からだに、ヒョウの ような くろい てんてん。', 'ふとい しっぽに、えいようを ためて おくよ。', 'パキスタンなどの かわいた ところに すんでいるよ。'],
+    ['せなかは くろっぽくて、おなかは あかいよ。', 'あしや しっぽが きれても、また はえてくるよ。', 'にほんの いけや たんぼに すんでいるよ。'],
+    ['しっぽが、けんの ように ながくて ひらたいよ。', 'せなかに、きんいろの もようが ある ものも いるよ。', 'おきなわや あまみの いけに すんでいるよ。'],
+    ['くろい からだに、きいろい もようが あるよ。', 'ひふから どくを だして、みを まもるよ。', 'ヨーロッパの しめった もりに すんでいるよ。'],
+    ['あたまの よこに、ふさふさの えらが あるよ。', 'ウーパールーパーとも よばれて、ずっと みずの なかで くらすよ。', 'メキシコの みずうみに すんでいるよ。'],
+    ['きみどりいろの ちいさな カエル。', 'まわりに あわせて、からだの いろを かえられるよ。', 'にほんの たんぼや にわに すんでいるよ。'],
+    ['からだが おおきくて、いぼいぼが あるよ。', 'ぴょんと とばずに、のそのそ あるくよ。', 'にほんの もりや にわに すんでいるよ。'],
+    ['せなかに、まっすぐな すじが 1ぽん あるよ。', 'おすは、ほっぺを ふくらませて なくよ。', 'にほんの たんぼに すんでいるよ。'],
+    ['あかい からだに、あおい あしの ちいさな カエル。', 'はでな いろは、どくが あるよ という しるしだよ。', 'ちゅうおうアメリカの もりに すんでいるよ。']];
   /* かいせつを 返す（写しを 返す＝アプリが 書きかえても 正本は 変わらない）。無い 記号は 空 */
   Z.descOf = function (id) { var i = idx(Z.ALLOW, id); return i >= 0 ? Z.DESC[i].slice(0) : []; };
   /* おかえりクエスト の 旧い 記号 → 共通の 記号（記録は 書きかえず、読むときに 当てる） */
@@ -992,7 +1103,15 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
     try {
       Z.env = { doc: fdoc, win: fwin, now: function () { return 1764670000000; },
         setT: function (f) { timers.push(f); return timers.length; }, clearT: function (i) { timers[i - 1] = null; } };
-      ok(Z.ALLOW.length === 54 && Z.MAIN.length === 44 && Z.OTHER.length === 10, 'ZL 許可表は 54（44＋そのほか 10）');
+      ok(Z.ALLOW.length === 108 && Z.MAIN.length === 44 && Z.OTHER.length === 64 && Z.OTHER_OLD.length === 10 && Z.ADD.length === 54 && Z.OTHER[9] === 'zou' && Z.OTHER[10] === Z.ADD[0] && Z.clean(Z.ALLOW).length === 108,
+        'ZL 許可表は 108（44＋前の そのほか 10＋足した 54・重なりなし・並びは 後ろへ 足すだけ）');
+      n = 0; r = {}; for (t = 0; t < Z.CATS.length; t++) { c = Z.inCat(Z.CATS[t][0]); r[Z.CATS[t][0]] = c.length; n += c.length; }
+      ok(n === 108 && r.kabuto === 26 && r.kuwagata === 35 && r.kouchuu === 27 && r.tokage === 12 && r.hoka === 8 && Z.catOf('zz') === '',
+        'ZL なかまわけ＝カブト 26・クワガタ 35・こうちゅう 27・トカゲと カエル 12・そのほか 8（あわせて ' + n + '）');
+      ok(Z.catOf('kabutomushi') === 'kabuto' && Z.catOf('erefasu_zoukabuto') === 'kabuto' && Z.catOf('tentoumushi') === 'hoka' && Z.catOf('golofa_claviger') === 'kabuto' &&
+        Z.catOf('lamprima_adolphinae') === 'kuwagata' && Z.catOf('lamprima_aurata') === 'kuwagata' && Z.catOf('coccinella_septempunctata') === 'kouchuu' &&
+        Z.catOf('buprestis_novemmaculata') === 'kouchuu' && Z.catOf('plestiodon_japonicus') === 'tokage' && Z.catOf('oophaga_pumilio') === 'tokage' && Z.catOf('mizusumashi') === 'kouchuu' && Z.catOf('rakodaaru_tsuya') === 'kuwagata',
+        'ZL なかまの さかいめ（44種・前の 10・足した 54）');
       ok(!Z.device('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/131', false), 'ZL パソコンは つながない（パソコンの 検査は 送らない）');
       ok(Z.device('Mozilla/5.0 (iPad; CPU OS 10_3_3 like Mac OS X) AppleWebKit/603.3.8', false), 'ZL 息子の iPad（iOS 10.3）は つなぐ');
       ok(Z.device('Mozilla/5.0 (Macintosh)', true), 'ZL 大人が つなぐ を 入れた 端末は つなぐ');
@@ -1009,13 +1128,19 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
       c = Z.merge(null, { ok: true, gen: 0, ids: { zz_bad: ['kiite', 'x'], sakana: ['kiite', 'x'] } });
       ok(c.ids.join(',') === 'sakana', 'ZL 許可表に 無い 記号は 受け取らない');
       ok(Z.union(['sakana'], { gen: 0, ids: ['sakana', 'kanabun'] }).length === 2, 'ZL 全体＝自分の 分と 控えを あわせる');
-      ok(Z.NAMES.length === 54 && Z.nameOf('zou') === 'ぞう' && Z.nameOf('herakuresu_ookabuto') === 'ヘラクレスオオカブト' && Z.nameOf('zz') === '', 'ZL なまえは 54（並びは 許可表と 同じ）');
+      ok(Z.NAMES.length === 108 && Z.nameOf('zou') === 'ぞう' && Z.nameOf('herakuresu_ookabuto') === 'ヘラクレスオオカブト' && Z.nameOf('zz') === '' &&
+        Z.nameOf('dynastes_tityus') === 'ティティウスシロカブト' && Z.nameOf('lamprima_adolphinae') === 'パプアキンイロクワガタ' && Z.nameOf('coccinella_septempunctata') === 'ナナホシテントウ' &&
+        Z.nameOf('plestiodon_japonicus') === 'ニホントカゲ' && Z.nameOf('oophaga_pumilio') === 'イチゴヤドクガエル', 'ZL なまえは 108（並びは 許可表と 同じ）');
       n = 0; for (t = 0; t < Z.DESC.length; t++) { if (Z.DESC[t].length === 3 && Z.DESC[t][0] && Z.DESC[t][1] && Z.DESC[t][2]) { n++; } }
-      ok(Z.DESC.length === 54 && n === 54, 'ZL かいせつは 54ひき 全部に 3ぎょう（' + Z.DESC.length + '・' + n + '）');
+      ok(Z.DESC.length === 108 && n === 108, 'ZL かいせつは 108ひき 全部に 3ぎょう（' + Z.DESC.length + '・' + n + '）');
+      n = 0; for (t = 0; t < Z.NAMES.length; t++) { if (idx(Z.NAMES, Z.NAMES[t]) !== t) { n++; } }
+      ok(n === 0, 'ZL なまえに 重なりが ない（' + n + '）');
       r = Z.descOf('zou'); r[0] = 'x';
       ok(Z.descOf('zou')[0] === Z.DESC[53][0] && Z.DESC[53][0] !== 'x' && Z.descOf('zz').length === 0 && Z.descOf('herakuresu_ookabuto')[0] === Z.DESC[0][0], 'ZL かいせつの 引き方（写しを 返す・無い 記号は 空）');
       ok(Z.got('okaeri', ['kabuto'], null, 'kabutomushi') && Z.got('kiite', [], { gen: 0, ids: ['kanabun'] }, 'kanabun') && !Z.got('kiite', [], null, 'kanabun'), 'ZL 全体で 持っているか（旧い 記号も 当てる）');
-      ok(Z.left('kiite', Z.MAIN, { gen: 0, ids: ['sakana'] }).length === 9, 'ZL 全体で まだの 虫');
+      ok(Z.left('kiite', Z.MAIN, { gen: 0, ids: ['sakana'] }).length === 63, 'ZL 全体で まだの 虫');
+      r = Z.nextId('kiite', Z.MAIN, 3, Z.MAIN, { gen: 0, ids: Z.OTHER_OLD });
+      ok(r && r.id === 'dynastes_tityus' && r.step === -1, 'ZL 前の 54ひきが そろっていたら 足した 54 の さいしょから（' + (r && r.id) + '）');
       r = Z.nextId('kiite', ['a_x', 'kanabun', 'sakana'], 0, [], { gen: 0, ids: ['kanabun'] });
       ok(r && r.id === 'sakana' && r.step === 2, 'ZL つぎの 虫＝アプリの 並びで 全体で まだの 最初（' + (r && r.id) + '・' + (r && r.step) + '）');
       r = Z.nextId('okaeri', ['kabuto', 'nokogiri'], 1, ['nokogiri'], null);
@@ -1079,7 +1204,7 @@ var pvSnap = null;
      ①端末に保存済みの設定を、このファイルの DEFAULT_SETTINGS で上書きする
      ②端末が古いファイルを持っていたら、新しいものを取り直させる（下の checkUpdate）
    （タスクのチェック状況・終わり時刻の記録・スタンプは上書きされない） */
-var APP_VERSION = 44;
+var APP_VERSION = 45;
 
 /* ここから下の1行（VIDEO_LISTS）は、毎朝GitHubの自動更新が書き換える。
    上の APP_VERSION と隣り合っていると、版数を上げたときに
@@ -3395,7 +3520,7 @@ function render(){
   } else if (ph === 'zukan') {
     showScreen('scrZukan');
     zukanPeek = false;
-    zkPage = 0;
+    zkCat = null;
     var rid = null;
     if (state.today.newBug && !state.today.bugShown) {
       rid = state.today.newBug;
@@ -3403,7 +3528,7 @@ function render(){
       save();
     }
     /* 新しい虫は、いったんシルエットのまま出してから、少し待ってカラーへめくる
-       （集める楽しみの中心＝「何が出るか」の一瞬をつくる）。その虫の ページを出す */
+       （集める楽しみの中心＝「何が出るか」の一瞬をつくる）。その虫の なかまを出す */
     if (rid) {
       zkHold = rid;
       buildZukan(null, rid);
@@ -3502,7 +3627,7 @@ function hasBug(id){
 /* ---------- ずかんの つながり（v41・6本 共通の 部品 zlink.js＝window.ZL） ----------
    ・端末の記録 state.zukan は 旧い記号のまま持つ（kabuto など）＝書き換えない。前の版へ戻しても読める。
      読むときに ZL.mapOld で 共通の記号（kabutomushi など）へ当てる。
-   ・ずかんの画面は 共通の54ひき（甲虫44種＝img/z・そのほか10＝img/zo）。
+   ・ずかんの画面は 共通の108ひき（甲虫44種＝img/z・そのほか64＝img/zo）。v45 から なかま5つ（ZL.CATS）で きりかえる。
      色になる＝自分で見つけた（旧い記号も当てる）か、ほかのアプリで見つけた控え（state.zl）にある。
    ・つなぐ設定は state.zlOn（大人の画面で「この端末も」を選んだとき true）。
    ・ZL が無い・失敗したときは 今までの12ひきで動く（止まらない）。 */
@@ -3608,7 +3733,7 @@ function zlRedraw(){
     if ((' ' + $('scrZukan').className + ' ').indexOf(' on ') >= 0 && !zkHold) buildZukan(null, null);
   } catch(e){}
 }
-/* かいせつ（v42）＝共通の部品の 3ぎょう（ZL.descOf・54ひき 全部）。部品が 無い・失敗したときは 自前の note の 1ぎょう */
+/* かいせつ（v42）＝共通の部品の 3ぎょう（ZL.descOf・108ひき 全部）。部品が 無い・失敗したときは 自前の note の 1ぎょう */
 function zkDesc(b){
   var d = null;
   try { if (window.ZL && window.ZL.descOf) d = window.ZL.descOf(b.id); } catch(e){ d = null; }
@@ -3638,30 +3763,80 @@ function onZukanTap(i){
   if (got) sndTap(); else sndUndo();
   $('ovBug').className = 'ov on';
 }
-/* ページ（1ページ12ひき）。zkHold＝めくる前の一瞬（そのあいだは 描き直さない） */
-var ZK_PER = 12, zkPage = 0, zkHold = null;
-function zkPageCount(){ return Math.ceil(zkList().length / ZK_PER); }
+/* なかま（v45）＝共通の部品の ZL.CATS（5つ）で きりかえる。zkCat＝今 えらんでいる なかまの記号（null＝さいしょの なかま）。
+   zkHold＝めくる前の一瞬（そのあいだは 描き直さない）。ZL が無いときは なかま なし＝自前の12ひきを ぜんぶ ならべる。 */
+var zkCat = null, zkHold = null;
 function zkIndexOf(id){
   var a = zkList(), i;
   for (i = 0; i < a.length; i++) { if (a[i].id === id) return i; }
   return -1;
 }
-function zkGo(d){
-  zkPage += d;
+function zkCats(){
+  try { if (hasZL() && window.ZL.CATS && window.ZL.inCat && window.ZL.catOf) return window.ZL.CATS; } catch(e){}
+  return [];
+}
+function zkCatOk(cat){
+  var c = zkCats(), i;
+  for (i = 0; i < c.length; i++) { if (c[i][0] === cat) return true; }
+  return false;
+}
+/* その なかまの 枠＝ずかんの並び（zkList）の 番号の列。なかまが 無いときは ぜんぶ */
+function zkCatIdx(cat){
+  var out = [], ids, i, k, n;
+  if (!zkCats().length) { n = zkList().length; for (i = 0; i < n; i++) out.push(i); return out; }
+  ids = window.ZL.inCat(cat);
+  for (i = 0; i < ids.length; i++) { k = zkIndexOf(ids[i]); if (k >= 0) out.push(k); }
+  return out;
+}
+function zkSetCat(cat){
+  zkCat = cat;
+  sndTap();
   buildZukan(null, null);
+}
+/* なかまの ボタン（なまえ と もっている数／その なかまの 数）。ボタンは 作り直さず 字と しるしだけ 書きかえる */
+function buildZkCats(){
+  var box = $('zkCats'), c = zkCats(), i, j, b, s1, s2, idx, n, list = zkList();
+  if (!c.length) {
+    while (box.firstChild) box.removeChild(box.firstChild);
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = '';
+  if (box.childNodes.length !== c.length) {
+    while (box.firstChild) box.removeChild(box.firstChild);
+    for (i = 0; i < c.length; i++) {
+      b = document.createElement('div');
+      s1 = document.createElement('span'); s1.className = 'nm';
+      s2 = document.createElement('span'); s2.className = 'ct';
+      b.appendChild(s1); b.appendChild(s2);
+      bindTap(b, (function(cat){ return function(){ zkSetCat(cat); }; })(c[i][0]));
+      box.appendChild(b);
+    }
+  }
+  for (i = 0; i < c.length; i++) {
+    b = box.childNodes[i];
+    idx = zkCatIdx(c[i][0]); n = 0;
+    for (j = 0; j < idx.length; j++) { if (zkGot(list[idx[j]].id)) n++; }
+    b.className = 'zkCat' + (c[i][0] === zkCat ? ' cur' : '');
+    b.childNodes[0].textContent = c[i][1];
+    b.childNodes[1].textContent = n + '／' + idx.length;
+  }
 }
 /* revealId＝きょう新しく入った虫。その枠だけ ふくらむ演出を付ける。
    holdId＝もう持っているが「まだシルエットのまま見せておく」虫（めくる前の一瞬）。
-   どちらも 記録の記号（旧いものも）で受けて、ずかんの記号へ当てる。その虫の ページを出す。 */
+   どちらも 記録の記号（旧いものも）で受けて、ずかんの記号へ当てる。その虫の なかまを出す。 */
 function buildZukan(revealId, holdId){
   var box = $('zkGrid'), all = zukanDone() && !holdId, i, slot, img, nm, got, cls, it;
-  var list = zkList(), rk = revealId ? zkKey(revealId) : null, hk = holdId ? zkKey(holdId) : null, pages = zkPageCount(), k, from, to;
-  if (rk || hk) { k = zkIndexOf(rk || hk); if (k >= 0) zkPage = Math.floor(k / ZK_PER); }
-  if (zkPage > pages - 1) zkPage = pages - 1;
-  if (zkPage < 0) zkPage = 0;
-  from = zkPage * ZK_PER; to = Math.min(list.length, from + ZK_PER);
+  var list = zkList(), rk = revealId ? zkKey(revealId) : null, hk = holdId ? zkKey(holdId) : null, k, idx, q, c = zkCats();
+  if (c.length) {
+    if (rk || hk) { k = window.ZL.catOf(rk || hk); if (zkCatOk(k)) zkCat = k; }
+    if (!zkCatOk(zkCat)) zkCat = c[0][0];
+  }
+  buildZkCats();
+  idx = zkCatIdx(zkCat);
   while (box.firstChild) box.removeChild(box.firstChild);
-  for (i = from; i < to; i++) {
+  for (q = 0; q < idx.length; q++) {
+    i = idx[q];
     it = list[i];
     got = zkGot(it.id) && it.id !== hk;
     cls = 'zkSlot';
@@ -3684,9 +3859,6 @@ function buildZukan(revealId, holdId){
     bindTap(slot, (function(idx){ return function(){ onZukanTap(idx); }; })(i));
     box.appendChild(slot);
   }
-  $('zkPrev').style.visibility = zkPage > 0 ? 'visible' : 'hidden';
-  $('zkNext').style.visibility = zkPage < pages - 1 ? 'visible' : 'hidden';
-  $('zkPage').textContent = (zkPage + 1) + ' ／ ' + pages;
   var m = $('zkMsg'), d1, d2, n = zukanCount(), b = null, all54 = list.length;
   while (m.firstChild) m.removeChild(m.firstChild);
   if (rk) { k = zkIndexOf(rk); if (k >= 0) b = list[k]; }
@@ -3713,7 +3885,7 @@ function buildZukan(revealId, holdId){
 var zukanPeek = false;
 function openZukanPeek(){
   zukanPeek = true;
-  zkPage = 0;
+  zkCat = null;
   buildZukan(null, null);
   $('btnZukanGo').textContent = 'もどる ▶';
   showScreen('scrZukan');
@@ -3849,7 +4021,9 @@ var PV_LIST = [
   ['celeb1', 'はなまる（ボーナスあり）'], ['celeb1Late', 'はなまる（20時すぎ）'],
   ['video1', 'どうがタイムの えらぶ画面'],
   ['after', 'おやすみクエスト'], ['celeb2', 'できました！'], ['video2', 'ねるまえタイムの えらぶ画面'],
-  ['stamp', 'スタンプカード'], ['zukan', 'むしずかん'], ['night', 'おやすみ'],
+  ['stamp', 'スタンプカード'], ['zukan', 'むしずかん'],
+  ['zukan_kabuto', 'むしずかん（カブトムシ）'], ['zukan_kuwagata', 'むしずかん（クワガタ）'], ['zukan_kouchuu', 'むしずかん（こうちゅう）'],
+  ['zukan_tokage', 'むしずかん（トカゲと カエル）'], ['zukan_hoka', 'むしずかん（そのほか）'], ['night', 'おやすみ'],
   ['holiday', '休日の クエスト']
 ];
 var pvClock = null;   /* プレビュー用の時刻（分）。null＝本当の時刻 */
@@ -3906,11 +4080,13 @@ function pvStart(key){
   else if (key === 'celeb2') { t.phase = 'celeb2'; t.doneAfter = allTrue(st.afterTasks.length); t.win = { after: 'sora' }; }
   else if (key === 'video2') { t.phase = 'video2'; t.srcPetit = -1; }
   else if (key === 'stamp') t.phase = 'stamp';
-  else if (key === 'zukan') t.phase = 'zukan';
+  else if (key === 'zukan' || key.indexOf('zukan_') === 0) t.phase = 'zukan';
   else if (key === 'night') { t.phase = 'night'; t.win = { main: 'sora', after: 'papa' }; }
   $('ovSettings').className = 'ov';
   $('pvBar').style.display = 'block';
   render();
+  /* むしずかんの なかま（v45）＝その なかまを えらんだ形で 描き直す（音は出さない） */
+  if (key.indexOf('zukan_') === 0) { zkCat = key.slice(6); buildZukan(null, null); }
   if (key === 'taClear') {
     t.doneMain = allTrue(st.mainTasks.length);
     t.win = { main: 'sora' };
@@ -4159,8 +4335,6 @@ setInterval(tick, 500);
 tidyUrl();
 checkUpdate();
 zlSync();   /* ずかんの つながり＝開いたとき1回（つながない端末では 何もしない） */
-bindTap($('zkPrev'), function(){ zkGo(-1); });
-bindTap($('zkNext'), function(){ zkGo(1); });
 
 })();
 </script>
