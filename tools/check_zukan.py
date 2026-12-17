@@ -77,7 +77,7 @@ def main():
                 ng.append(u'ZUKAN_START の ' + bid + u' が ZUKAN の表に無い')
 
     # v41 ずかんの つながり＝共通の54ひきの絵。img/z は zlink.js の Z.MAIN（44）、img/zo は Z.OTHER（10）と
-    # 1対1（表に無い絵も不合格）。どれも 200×200 の PNG・透明なし（色の型 2＝RGB）。
+    # 1対1（表に無い絵も不合格）。どれも 200×200 の PNG・透明なし（色の型 2＝RGB。足した54ひきは 3＝256色）。
     zl = io.open(os.path.join(REPO, 'src', 'zlink.js'), encoding='utf-8').read()
     n_common = 0
     # v45＝共通の108ひき。img/zo は Z.OTHER（64）＝Z.OTHER_OLD（前の10）＋Z.ADD（足した54）。
@@ -104,7 +104,9 @@ def main():
             w = int.from_bytes(b[16:20], 'big')
             h = int.from_bytes(b[20:24], 'big')
             ct = b[25]
-            if (w, h) != (200, 200) or ct not in (0, 2):
+            # v45（12/17 しげ決定 案A）＝足した54ひきは 256色（色の型 3）。透明の印（tRNS）が無ければ 透明なし
+            has_trns = ct == 3 and b'tRNS' in open(os.path.join(d, f), 'rb').read()
+            if (w, h) != (200, 200) or ct not in (0, 2, 3) or has_trns:
                 ng.append(u'200×200・透明なし ではない: img/%s/%s（%d×%d・色の型 %d）' % (sub, f, w, h, ct))
             n_common += 1
 
