@@ -711,11 +711,11 @@ step('T18b', function(){
 step('T19a', function(){
   var names = [], i;
   for (i = 0; i < VIDEO_SOURCES.main.length; i++) names.push(VIDEO_SOURCES.main[i].name);
-  eq('T19-1 どうがタイムのチャンネルの並び', names.join('|'), 'むしおかだいき|もりこんにゃく|シンカリオン|おさるのジョージ|ひよりの むしにっき|かんのんざきの はくぶつかん|さかなクン|でんじろうせんせい|ものが できるまで|どうぶつ きそうてんがい|マディの かがく（えいご）|リスの アスレチック');
-  eq('T19-2 シンカリオンは再生リストのID', VIDEO_SOURCES.main[2].id, 'PLhWipIfRhqz287Ri53YFJWWiGn5f1xfwb');
+  eq('T19-1 どうがタイムのチャンネルの並び', names.join('|'), 'むしおかだいき|シンカリオン|おさるのジョージ|ひよりの むしにっき|かんのんざきの はくぶつかん|さかなクン|でんじろうせんせい|ものが できるまで|どうぶつ きそうてんがい|マディの かがく（えいご）|リスの アスレチック');
+  eq('T19-2 シンカリオンは再生リストのID', VIDEO_SOURCES.main[1].id, 'PLhWipIfRhqz287Ri53YFJWWiGn5f1xfwb');
   /* 本数は毎朝の便で増減する（見られない動画を外す）ので「1本以上」で見る */
-  ok('T19-3 シンカリオンの動画が一覧に入っている', bakedItemsOf(1, VIDEO_SOURCES.main[2].id).length >= 1,
-     bakedItemsOf(1, VIDEO_SOURCES.main[2].id).length);
+  ok('T19-3 シンカリオンの動画が一覧に入っている', bakedItemsOf(1, VIDEO_SOURCES.main[1].id).length >= 1,
+     bakedItemsOf(1, VIDEO_SOURCES.main[1].id).length);
   setDay(false, 'video1');
   state.today.endAt = null;
   setChosenSrc(1, -1);
@@ -724,7 +724,7 @@ step('T19a', function(){
   for (i = 0; i < VIDEO_SOURCES.main.length; i++) { if (bakedItemsOf(1, VIDEO_SOURCES.main[i].id).length) withItems++; }
   /* v44で足した4つは、毎朝の便が動画を取ってくるまで 一覧が空＝えらぶ画面に出ない。数は「動画のあるチャンネル」と同じ */
   ok('T19-4 えらぶ画面のボタン＝動画のあるチャンネルの数（4つ以上）', nlen('vidPickBtns') === withItems && withItems >= 4, nlen('vidPickBtns') + '/' + withItems);
-  eq('T19-5 3つめは シンカリオン', nth('vidPickBtns', 2), 'シンカリオン');
+  eq('T19-5 2つめは シンカリオン', nth('vidPickBtns', 1), 'シンカリオン');
 });
 step('T19b', function(){
   var reloads = 0, _rp = reloadPage;
@@ -733,8 +733,8 @@ step('T19b', function(){
   state.today.endAt = null;
   setChosenSrc(1, -1);
   render();
-  click($('vidPickBtns').childNodes[2]);
-  eq('T19-6 スタート前に選ぶと シンカリオンが選ばれる', chosenSrc(1), 2);
+  click($('vidPickBtns').childNodes[1]);
+  eq('T19-6 スタート前に選ぶと シンカリオンが選ばれる', chosenSrc(1), 1);
   eq('T19-7 スタート前は 読み直さない', reloads, 0);
   var endAt = Date.now() + 10 * 60000;
   state.today.endAt = endAt;
@@ -763,14 +763,14 @@ step('T19b', function(){
   render();
   var withP = 0, pi;
   for (pi = 0; pi < VIDEO_SOURCES.petit.length; pi++) { if (bakedItemsOf(2, VIDEO_SOURCES.petit[pi].id).length) withP++; }
-  ok('T19-19 ねるまえタイムのチャンネル＝動画のあるチャンネルの数（4つ以上）', nlen('vidPickBtns') === withP && withP >= 4, nlen('vidPickBtns') + '/' + withP);
+  ok('T19-19 ねるまえタイムのチャンネル＝動画のあるチャンネルの数（2つ以上）', nlen('vidPickBtns') === withP && withP >= 2, nlen('vidPickBtns') + '/' + withP);
   reloadPage = _rp;
 });
 
 /* T20 「どれを みる？」画面は絵だけ＝題名（漢字入り）を出さない（v36・2026-10-15 しげ裁定「Bで」） */
 step('T20', function(){
-  /* どうがタイムの3つめ（シンカリオン）を選んだ状態にする＝題名がすべて漢字入りのチャンネル */
-  setChosenSrc(1, 2);
+  /* どうがタイムの2つめ（シンカリオン）を選んだ状態にする＝題名がすべて漢字入りのチャンネル */
+  setChosenSrc(1, 1);
   vidBaked = bakedForKind(1);
   openPick();
   var g = $('pickGrid');
@@ -784,8 +784,8 @@ step('T20', function(){
 
 /* T21 どうがタイムに「おさるのジョージ」（v37・2026-10-27 しげ指示＝指定の1本 zWXHkTywWks を入れる） */
 step('T21', function(){
-  var g = VIDEO_SOURCES.main[3], items, ids = [], i;
-  eq('T21-1 4つめは おさるのジョージ', g && g.name, 'おさるのジョージ');
+  var g = VIDEO_SOURCES.main[2], items, ids = [], i;
+  eq('T21-1 3つめは おさるのジョージ', g && g.name, 'おさるのジョージ');
   eq('T21-2 公式チャンネルの投稿一覧のID', g && g.id, 'UUFpGG2WBt673bR-ISOHs4kQ');
   items = bakedItemsOf(1, g.id);
   for (i = 0; i < items.length; i++) ids.push(items[i].id);
@@ -795,40 +795,38 @@ step('T21', function(){
   state.today.endAt = null;
   setChosenSrc(1, -1);
   render();
-  eq('T21-5 えらぶ画面の4つめのボタン', nth('vidPickBtns', 3), 'おさるのジョージ');
+  eq('T21-5 えらぶ画面の3つめのボタン', nth('vidPickBtns', 2), 'おさるのジョージ');
 });
 
-/* T23 ハムスターの2チャンネル（v38・2026-11-07 しげ指示＝おかえりクエストと おやすみクエストの両方に） */
+/* T23 外した4つ（v46・2026-12-18 しげ指示「ハムスターラブ、もりこんにゃく、けいのチャンネル、ハムスターきなこをすべて外す」）
+   v38 で足し v44 で ねるまえタイムだけにしたハムスターの2つも、ここで外れた。 */
 step('T23', function(){
-  var HAM = [['UUgsG2x5F-SfVYiqTD_f9x2Q', 'ハムスター きなこ'], ['UU90WnD9GRfSbrCvzC2aVNNw', 'ハムスター ラブ']];
+  var GONE = [['UUgsG2x5F-SfVYiqTD_f9x2Q', 'ハムスター きなこ'], ['UU90WnD9GRfSbrCvzC2aVNNw', 'ハムスター ラブ'],
+              ['UUO_zIRIcbIeV9jC2CJ2OAMQ', 'もりこんにゃく'], ['UU6cXcs9jEmAx9qPx6ubWWkg', 'けいのちゃんねる']];
   var kinds = [[1, 'main', 'どうがタイム'], [2, 'petit', 'ねるまえタイム']], a, b, j, src, found, btns;
   for (a = 0; a < kinds.length; a++) {
-    for (b = 0; b < HAM.length; b++) {
+    src = VIDEO_SOURCES[kinds[a][1]];
+    for (b = 0; b < GONE.length; b++) {
       found = -1;
-      src = VIDEO_SOURCES[kinds[a][1]];
-      for (j = 0; j < src.length; j++) { if (src[j].id === HAM[b][0]) found = j; }
-      /* v44（2026-12-12 しげ指示）＝ハムスターは おやすみクエストのあと（ねるまえタイム）だけ */
-      if (kinds[a][0] === 1) { ok('T23-どうがタイム-' + HAM[b][1] + ' 表に無い（v44で ねるまえタイムだけに）', found < 0, found); continue; }
-      ok('T23-' + kinds[a][2] + '-' + HAM[b][1] + ' 表にある', found >= 0, found);
-      eq('T23-' + kinds[a][2] + '-' + HAM[b][1] + ' 名前', found >= 0 ? src[found].name : '(なし)', HAM[b][1]);
-      ok('T23-' + kinds[a][2] + '-' + HAM[b][1] + ' 動画が一覧に入っている', bakedItemsOf(kinds[a][0], HAM[b][0]).length >= 1,
-         bakedItemsOf(kinds[a][0], HAM[b][0]).length);
+      for (j = 0; j < src.length; j++) { if (src[j].id === GONE[b][0] || src[j].name === GONE[b][1]) found = j; }
+      ok('T23-' + kinds[a][2] + '-' + GONE[b][1] + ' 表に無い', found < 0, found);
     }
-    /* えらぶ画面にボタンが出て、4つ以上なので2列 */
+    /* 一覧（VIDEO_LISTS）に前の動画が残っていても、えらぶ画面には出ない */
     setDay(false, kinds[a][0] === 1 ? 'video1' : 'video2');
     state.today.endAt = null;
     setChosenSrc(kinds[a][0], -1);
     render();
     btns = [];
     for (j = 0; j < nlen('vidPickBtns'); j++) btns.push(nth('vidPickBtns', j));
-    ok('T23-' + kinds[a][2] + ' えらぶ画面の ハムスター きなこ（ねるまえタイムだけ）', (btns.indexOf('ハムスター きなこ') >= 0) === (kinds[a][0] === 2), btns.join('|'));
-    ok('T23-' + kinds[a][2] + ' えらぶ画面の ハムスター ラブ（ねるまえタイムだけ）', (btns.indexOf('ハムスター ラブ') >= 0) === (kinds[a][0] === 2), btns.join('|'));
-    /* v46＝7つ以上は3列。数は毎朝の便で変わるので、出ている札の数から決まる列を期待値にする */
-    eq('T23-' + kinds[a][2] + ' 札は2列（7つ以上は3列）', $('vidPickBtns').className, btns.length >= 7 ? 'three' : 'two');
+    for (b = 0; b < GONE.length; b++) {
+      ok('T23-' + kinds[a][2] + ' えらぶ画面に ' + GONE[b][1] + ' が出ない', btns.indexOf(GONE[b][1]) < 0, btns.join('|'));
+    }
+    eq('T23-' + kinds[a][2] + ' 札の列（4つ以上は2列・7つ以上は3列）', $('vidPickBtns').className,
+       btns.length >= 7 ? 'three' : (btns.length >= 4 ? 'two' : ''));
   }
-  /* 選ぶと そのチャンネルが選ばれる（ねるまえタイムの3つめ＝ハムスター きなこ） */
-  click($('vidPickBtns').childNodes[2]);
-  eq('T23-ねるまえタイム 3つめを押すと ハムスター きなこ', chosenSrc(2) >= 0 ? sourcesFor(2)[chosenSrc(2)].name : '(なし)', 'ハムスター きなこ');
+  /* 選ぶと そのチャンネルが選ばれる（ねるまえタイムの1つめ＝たっつんTV） */
+  click($('vidPickBtns').childNodes[0]);
+  eq('T23-ねるまえタイム 1つめを押すと たっつんTV', chosenSrc(2) >= 0 ? sourcesFor(2)[chosenSrc(2)].name : '(なし)', 'たっつんTV');
 });
 
 /* T22 ワークの「あとで」＝おやすみクエストへ まわす（v37・2026-10-27 しげ指示） */
@@ -1286,7 +1284,7 @@ step('T27a チャンネル', function(){
   ok('T27-2 のりものタウンは入れていない', names.join('|').indexOf('のりもの') < 0, names.join('|'));
   names = [];
   for (j = 0; j < VIDEO_SOURCES.petit.length; j++) names.push(VIDEO_SOURCES.petit[j].name);
-  eq('T27-3 ねるまえタイムの並び', names.join('|'), 'たっつんTV|けいのちゃんねる|ハムスター きなこ|ハムスター ラブ|でんじろうせんせい|まきたしゅうの こんちゅう|おしごとの とびら');
+  eq('T27-3 ねるまえタイムの並び', names.join('|'), 'たっつんTV|でんじろうせんせい|まきたしゅうの こんちゅう|おしごとの とびら');
   eq('T27-4 ねるまえタイムは5ふん', state.settings.petitMin, 5);
 });
 step('T27b ごはん→しょっき', function(){
@@ -1539,11 +1537,11 @@ step('T28 v46 チャンネルの追加', function(){
       seen[src[j].id] = 1;
     }
   }
-  eq('T28-4 どうがタイムは12', VIDEO_SOURCES.main.length, 12);
-  eq('T28-5 ねるまえタイムは7', VIDEO_SOURCES.petit.length, 7);
+  eq('T28-4 どうがタイムは11', VIDEO_SOURCES.main.length, 11);
+  eq('T28-5 ねるまえタイムは4', VIDEO_SOURCES.petit.length, 4);
 
   /* 全部が出そろった日の えらぶ画面 */
-  var keep = JSON.stringify(VIDEO_LISTS), kinds = [[1, 'main', 'video1', 'three', 12], [2, 'petit', 'video2', 'three', 7]];
+  var keep = JSON.stringify(VIDEO_LISTS), kinds = [[1, 'main', 'video1', 'three', 11], [2, 'petit', 'video2', 'two', 4]];
   var a, lst, has, box, kids, r, vw = window.innerWidth, vh = window.innerHeight, worst, h0, lines, nr;
   for (a = 0; a < kinds.length; a++) {
     lst = VIDEO_LISTS[kinds[a][1]];
