@@ -711,7 +711,7 @@ step('T18b', function(){
 step('T19a', function(){
   var names = [], i;
   for (i = 0; i < VIDEO_SOURCES.main.length; i++) names.push(VIDEO_SOURCES.main[i].name);
-  eq('T19-1 どうがタイムのチャンネルの並び', names.join('|'), 'むしおかだいき|もりこんにゃく|シンカリオン|おさるのジョージ|ひよりの むしにっき|かんのんざきの はくぶつかん|さかなクン|でんじろうせんせい');
+  eq('T19-1 どうがタイムのチャンネルの並び', names.join('|'), 'むしおかだいき|もりこんにゃく|シンカリオン|おさるのジョージ|ひよりの むしにっき|かんのんざきの はくぶつかん|さかなクン|でんじろうせんせい|ものが できるまで|どうぶつ きそうてんがい|マディの かがく（えいご）|リスの アスレチック');
   eq('T19-2 シンカリオンは再生リストのID', VIDEO_SOURCES.main[2].id, 'PLhWipIfRhqz287Ri53YFJWWiGn5f1xfwb');
   /* 本数は毎朝の便で増減する（見られない動画を外す）ので「1本以上」で見る */
   ok('T19-3 シンカリオンの動画が一覧に入っている', bakedItemsOf(1, VIDEO_SOURCES.main[2].id).length >= 1,
@@ -823,7 +823,8 @@ step('T23', function(){
     for (j = 0; j < nlen('vidPickBtns'); j++) btns.push(nth('vidPickBtns', j));
     ok('T23-' + kinds[a][2] + ' えらぶ画面の ハムスター きなこ（ねるまえタイムだけ）', (btns.indexOf('ハムスター きなこ') >= 0) === (kinds[a][0] === 2), btns.join('|'));
     ok('T23-' + kinds[a][2] + ' えらぶ画面の ハムスター ラブ（ねるまえタイムだけ）', (btns.indexOf('ハムスター ラブ') >= 0) === (kinds[a][0] === 2), btns.join('|'));
-    eq('T23-' + kinds[a][2] + ' 札は2列', $('vidPickBtns').className, 'two');
+    /* v46＝7つ以上は3列。数は毎朝の便で変わるので、出ている札の数から決まる列を期待値にする */
+    eq('T23-' + kinds[a][2] + ' 札は2列（7つ以上は3列）', $('vidPickBtns').className, btns.length >= 7 ? 'three' : 'two');
   }
   /* 選ぶと そのチャンネルが選ばれる（ねるまえタイムの3つめ＝ハムスター きなこ） */
   click($('vidPickBtns').childNodes[2]);
@@ -1285,7 +1286,7 @@ step('T27a チャンネル', function(){
   ok('T27-2 のりものタウンは入れていない', names.join('|').indexOf('のりもの') < 0, names.join('|'));
   names = [];
   for (j = 0; j < VIDEO_SOURCES.petit.length; j++) names.push(VIDEO_SOURCES.petit[j].name);
-  eq('T27-3 ねるまえタイムの並び', names.join('|'), 'たっつんTV|けいのちゃんねる|ハムスター きなこ|ハムスター ラブ|でんじろうせんせい');
+  eq('T27-3 ねるまえタイムの並び', names.join('|'), 'たっつんTV|けいのちゃんねる|ハムスター きなこ|ハムスター ラブ|でんじろうせんせい|まきたしゅうの こんちゅう|おしごとの とびら');
   eq('T27-4 ねるまえタイムは5ふん', state.settings.petitMin, 5);
 });
 step('T27b ごはん→しょっき', function(){
@@ -1513,6 +1514,67 @@ step('T27h おとなのひと の がめんを みる', function(){
   holdStart();
   ok('T27-113 プレビュー中の長押しは プレビューを おわらせる', pvSnap === null && $('pvBar').style.display === 'none');
   hideOverlays();
+});
+
+/* T28 v46（2026-12-18 しげ指示＝ChatGPTの候補を査読し、長さで仕分けて登録）
+   足した6つは、毎朝の便が動画を取ってくるまで一覧が空＝えらぶ画面に出ない。
+   そこで、試験の中だけ 全部のチャンネルに仮の動画を1本入れて、
+   「全部が出そろった日」の えらぶ画面が 1画面に収まるかを測る。おわったら一覧を元へ戻す。 */
+step('T28 v46 チャンネルの追加', function(){
+  var want = { main: [['PLOEDIkStOhJdckobZ0TVG2S7BYJugGn1j', 'ものが できるまで'], ['PLglYF2p7sIC0SR2ztt7WiLGvokomjMk7z', 'どうぶつ きそうてんがい'],
+                      ['UUQ0_JQL4wdQd-Xe5hC4PwTg', 'マディの かがく（えいご）'], ['PLgeXOVaJo_gl1ZIpbYyPRXzQner7-5j5k', 'リスの アスレチック']],
+               petit: [['UUe6DM7O_OrLrg7ZmkfDJz8w', 'まきたしゅうの こんちゅう'], ['UUoTvBZck8BZ_i3CAVDRXa3Q', 'おしごとの とびら']] };
+  var keys = ['main', 'petit'], k, i, j, f, src, seen;
+  for (k = 0; k < keys.length; k++) {
+    src = VIDEO_SOURCES[keys[k]];
+    for (i = 0; i < want[keys[k]].length; i++) {
+      f = '';
+      for (j = 0; j < src.length; j++) { if (src[j].id === want[keys[k]][i][0]) f = src[j].name; }
+      eq('T28-1 ' + keys[k] + ' に ' + want[keys[k]][i][1], f, want[keys[k]][i][1]);
+    }
+    seen = {};
+    for (j = 0; j < src.length; j++) {
+      ok('T28-2 ' + keys[k] + ' の番号は UU か PL で始まる（' + src[j].name + '）', /^(UU|PL)[\w-]+$/.test(src[j].id), src[j].id);
+      ok('T28-3 ' + keys[k] + ' に同じ番号が2つ無い（' + src[j].name + '）', !seen[src[j].id], src[j].id);
+      seen[src[j].id] = 1;
+    }
+  }
+  eq('T28-4 どうがタイムは12', VIDEO_SOURCES.main.length, 12);
+  eq('T28-5 ねるまえタイムは7', VIDEO_SOURCES.petit.length, 7);
+
+  /* 全部が出そろった日の えらぶ画面 */
+  var keep = JSON.stringify(VIDEO_LISTS), kinds = [[1, 'main', 'video1', 'three', 12], [2, 'petit', 'video2', 'three', 7]];
+  var a, lst, has, box, kids, r, vw = window.innerWidth, vh = window.innerHeight, worst, h0, lines, nr;
+  for (a = 0; a < kinds.length; a++) {
+    lst = VIDEO_LISTS[kinds[a][1]];
+    if (!lst) { lst = VIDEO_LISTS[kinds[a][1]] = { sources: [] }; }
+    src = VIDEO_SOURCES[kinds[a][1]];
+    for (i = 0; i < src.length; i++) {
+      has = false;
+      for (j = 0; j < lst.sources.length; j++) { if (lst.sources[j].id === src[i].id && (lst.sources[j].items || []).length) has = true; }
+      if (!has) lst.sources.push({ id: src[i].id, name: src[i].name, items: [{ id: 'aaaaaaaaaaa', t: 'かりの どうが' }] });
+    }
+    setDay(false, kinds[a][2]);
+    state.today.endAt = null;
+    setChosenSrc(kinds[a][0], -1);
+    render();
+    box = $('vidPickBtns'); kids = box.childNodes;
+    eq('T28-6 ' + kinds[a][1] + ' 出そろうと札は ' + kinds[a][4], kids.length, kinds[a][4]);
+    eq('T28-7 ' + kinds[a][1] + ' 列の形', box.className, kinds[a][3]);
+    worst = ''; h0 = kids.length ? kids[0].getBoundingClientRect().height : 0; lines = 0;
+    for (i = 0; i < kids.length; i++) {
+      r = kids[i].getBoundingClientRect();
+      if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) worst = kids[i].textContent + ' ' + Math.round(r.right) + ',' + Math.round(r.bottom);
+      if (Math.abs(r.height - h0) > 1) lines++;
+    }
+    ok('T28-8 ' + kinds[a][1] + ' 札が ぜんぶ 画面の中（' + vw + 'x' + vh + '）', worst === '', worst);
+    ok('T28-9 ' + kinds[a][1] + ' 名前は ぜんぶ 1行（札の高さが そろう）', lines === 0, lines + ' / 高さ ' + Math.round(h0));
+    nr = $('vidPickNote').getBoundingClientRect();
+    ok('T28-10 ' + kinds[a][1] + ' 下の ひとこと も 画面の中', nr.bottom <= vh + 1, Math.round(nr.bottom) + ' / ' + vh);
+  }
+  VIDEO_LISTS = JSON.parse(keep);
+  setChosenSrc(1, -1); setChosenSrc(2, -1);
+  render();
 });
 
 /* ---- 結果 ---- */

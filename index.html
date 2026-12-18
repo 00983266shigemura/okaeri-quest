@@ -205,6 +205,18 @@ body.bigvid #vidNote.obs {
 #vidPickBtns.two .chBtn {
   display:inline-block; vertical-align:top; width:46%; max-width:340px; margin:0 1% 12px;
 }
+/* 札が7つ以上なら3列（v46）。2列で4段になると 高さ640の画面から はみ出すため（実測）。
+   字と上下の余白を少し小さくして、12の札（4段）と下の ひとこと が1画面に収まり、
+   いちばん長い名前も1行に収まるようにする。 */
+#vidPickBtns.three { max-width:990px; margin:0 auto; }
+#vidPickBtns.three .chBtn {
+  display:inline-block; vertical-align:top; width:31%; max-width:310px; margin:0 1% 8px;
+  padding:10px 6px; font-size:19px; line-height:28px;
+}
+/* たて置きは 横が狭く 縦が長い＝2列に戻す（3列だと長い名前が2行になる） */
+@media (orientation: portrait) {
+  #vidPickBtns.three .chBtn { width:46%; max-width:340px; }
+}
 body.bigvid .v-ring { margin-right:10px; }
 body.bigvid .v-ring svg { width:48px; height:48px; }
 body.bigvid .ringTrack { stroke:#5a5a5a; }
@@ -1204,7 +1216,7 @@ var pvSnap = null;
      ①端末に保存済みの設定を、このファイルの DEFAULT_SETTINGS で上書きする
      ②端末が古いファイルを持っていたら、新しいものを取り直させる（下の checkUpdate）
    （タスクのチェック状況・終わり時刻の記録・スタンプは上書きされない） */
-var APP_VERSION = 45;
+var APP_VERSION = 46;
 
 /* ここから下の1行（VIDEO_LISTS）は、毎朝GitHubの自動更新が書き換える。
    上の APP_VERSION と隣り合っていると、版数を上げたときに
@@ -1430,7 +1442,17 @@ var VIDEO_SOURCES = {
     { id: 'UUBYFb5Tynk3s7sy4KI8iJ8w', name: 'ひよりの むしにっき' },
     { id: 'UUZR0VxkOib8Ude49P1F3Xiw', name: 'かんのんざきの はくぶつかん' },
     { id: 'UUKUlE6-Ezy7CIe7PfKmIM5Q', name: 'さかなクン' },
-    { id: 'UUk5qA4dVD1vipi6veZ9hewQ', name: 'でんじろうせんせい' }
+    { id: 'UUk5qA4dVD1vipi6veZ9hewQ', name: 'でんじろうせんせい' },
+    /* v46（2026-12-18 しげ指示＝ChatGPTの候補を査読し、長さで仕分けて 優先の高いものから登録）。
+       どうがタイム（30ぷん）＝1本が 7〜22ふんで、話が まとまっているもの。番号は ページから実測。
+       ・THE MAKING（科学技術振興機構）＝チャンネル丸ごとだと 大人向けのニュースが混じるので、シリーズの再生リスト
+       ・どうぶつ奇想天外（TBS公式）＝丸ごとだと 狩りの回が多いので「自由研究に役立つかも」の再生リスト
+       ・Maddie Moate＝チャンネル丸ごと（英語）
+       ・Mark Rober＝丸ごとだと 爆破・脱獄などが混じるので「Backyard Squirrels Series」（リスの3本）だけ */
+    { id: 'PLOEDIkStOhJdckobZ0TVG2S7BYJugGn1j', name: 'ものが できるまで' },
+    { id: 'PLglYF2p7sIC0SR2ztt7WiLGvokomjMk7z', name: 'どうぶつ きそうてんがい' },
+    { id: 'UUQ0_JQL4wdQd-Xe5hC4PwTg', name: 'マディの かがく（えいご）' },
+    { id: 'PLgeXOVaJo_gl1ZIpbYyPRXzQner7-5j5k', name: 'リスの アスレチック' }
   ],
   /* ハムスターの2チャンネルは v44 で おやすみクエストのあと（ねるまえタイム）だけにした
      （2026-12-12 しげ指示「ハムスター二つを、おやすみクエストに移動する」）。
@@ -1441,7 +1463,11 @@ var VIDEO_SOURCES = {
     { id: 'UUgsG2x5F-SfVYiqTD_f9x2Q', name: 'ハムスター きなこ' },
     { id: 'UU90WnD9GRfSbrCvzC2aVNNw', name: 'ハムスター ラブ' },
     /* 1本が3ぷん＝5ふんの ねるまえタイムに ちょうどよい */
-    { id: 'UUk5qA4dVD1vipi6veZ9hewQ', name: 'でんじろうせんせい' }
+    { id: 'UUk5qA4dVD1vipi6veZ9hewQ', name: 'でんじろうせんせい' },
+    /* v46（2026-12-18）＝ねるまえタイム（5ふん）に合う 短くて 落ちついたもの。
+       牧田習さん（昆虫の研究者・新しい動画は来ないが 18本ある）／シゴトのトビラ（しごとの紹介・半分が5ふん以下） */
+    { id: 'UUe6DM7O_OrLrg7ZmkfDJz8w', name: 'まきたしゅうの こんちゅう' },
+    { id: 'UUoTvBZck8BZ_i3CAVDRXa3Q', name: 'おしごとの とびら' }
   ]
 };
 function frameKey(kind){ return (kind === 2) ? 'petit' : 'main'; }
@@ -3180,7 +3206,8 @@ function renderChannelPick(c){
     box.appendChild(makeChannelBtn(c, i, list[i], n));
     n++;
   }
-  box.className = (n >= 4) ? 'two' : '';
+  /* 7つ以上は3列（v46・2列で4段になると 高さ640の画面から はみ出すため） */
+  box.className = (n >= 7) ? 'three' : ((n >= 4) ? 'two' : '');
   if (!n) {
     /* どのチャンネルにも動画が無い＝自動更新が届いていない。行き止まりにしない */
     $('vidPickNote').textContent = 'いま どうがが よういできていません。おうちのひとを よんでね。';
