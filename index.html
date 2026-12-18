@@ -501,6 +501,91 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
 }
 @-webkit-keyframes fall { to { -webkit-transform:translateY(115vh) rotate(340deg); } }
 @keyframes fall { to { transform:translateY(115vh) rotate(340deg); } }
+
+/* ============================================================
+   v47 見た目の 作りかえ（しげ依頼 2026-12-18・ほかの 息子向けアプリの 共通の 見た目 KIDUI と そろえる）。
+   上の きまりを 後ろから 上書きする＝色・ふち・かげ・角の丸み だけ。大きさ（字・余白・わくの太さ）は 変えない
+   （札の 高さが 変わると 1画面に 収まらなく なる＝tools/tests_app.js が 見ている）。
+   考え方＝押せる物は 立体（下の ふちが 濃い）／だれの 札かは 色＋なまえの 札＋れつ の3つ／
+   時間帯で 紙の 色を 変える（あさ＝きいろ・ゆうがた＝クリーム・ねるまえ＝うすむらさき）。
+   ============================================================ */
+body {
+  background-color:#FFF4D9;
+  background-image:-webkit-radial-gradient(#FBE7B4 14%, rgba(255,255,255,0) 15%);
+  background-image:radial-gradient(#FBE7B4 14%, rgba(255,255,255,0) 15%);
+  background-size:44px 44px; color:#2a2420;
+}
+#scrMorning { background-color:#FFF1C2; background-image:-webkit-radial-gradient(#FFE08A 14%, rgba(255,255,255,0) 15%); background-image:radial-gradient(#FFE08A 14%, rgba(255,255,255,0) 15%); background-size:44px 44px; }
+#scrAfter { background-color:#EFE8FB; background-image:-webkit-radial-gradient(#DDD0F5 14%, rgba(255,255,255,0) 15%); background-image:radial-gradient(#DDD0F5 14%, rgba(255,255,255,0) 15%); background-size:44px 44px; }
+#scrZukan, #scrStamp { background-color:#EEF7E2; background-image:-webkit-radial-gradient(#DCEFC6 14%, rgba(255,255,255,0) 15%); background-image:radial-gradient(#DCEFC6 14%, rgba(255,255,255,0) 15%); background-size:44px 44px; }
+
+/* 見出し＝色の ついた 札（字は 白）。高さは 変えない（上下の 余白を 足さない） */
+.hd-title { display:table; margin-left:auto; margin-right:auto; padding:0 26px; border-radius:999px; background:#2E86DE; color:#fff; box-shadow:0 4px 0 #1F64AD; }
+#scrMorning .hd-title { background:#FF9F1A; color:#4A2A00; box-shadow:0 4px 0 #D47A00; }
+#scrAfter .hd-title { background:#7E5BD0; box-shadow:0 4px 0 #5B3DA6; }
+#scrZukan .hd-title, #scrStamp .hd-title { background:#34B36A; box-shadow:0 4px 0 #23874D; }
+.hd-date { color:#6F665D; font-weight:bold; }
+/* とくてん＝そら と パパ の 白い 札（わくは 内がわの かげ＝高さを 変えない） */
+.vsScore .sc { display:inline-block; background:#fff; border-radius:999px; padding:0 16px; margin:0 8px; font-weight:bold; box-shadow:inset 0 0 0 3px #56B4E9; }
+.vsScore .sc + .sc { box-shadow:inset 0 0 0 3px #E58DB5; }
+.vsScore .win { color:#D55E00; }
+.hd-timer .big { color:#1F64AD; }
+
+/* れつの 見出し＝色の タブ（そら＝みずいろ・パパ＝もも）。字と 位置でも 分かる */
+.vsHead .vsCol { background:#56B4E9; color:#0D3550; border-radius:14px 14px 0 0; border-bottom-color:#2F8FCB; }
+.vsHead .vsCol.papa { background:#F2A7C8; color:#5A1838; border-bottom-color:#D0709C; }
+
+/* 札＝白い 紙＋太い ふち＋下の こい ふち（押せる）。パパの 札は もも色の ふち */
+.card { border-color:#56B4E9; box-shadow:0 5px 0 #2F8FCB; }
+.vsRow .card + .card { border-color:#F2A7C8; box-shadow:0 5px 0 #D0709C; }
+.card.press { box-shadow:0 1px 0 #2F8FCB; }
+.card .c-text { color:#2a2420; }
+.vsRow .card .c-who { color:#fff; background:#56B4E9; border-radius:8px; padding:2px 7px; }
+.vsRow .card + .card .c-who { background:#E58DB5; }
+.vsRow .card.both .c-who { background:#8F9AA5; }
+.card.done, .vsRow .card + .card.done { border-color:#E69F00; background:#FFF1C9; box-shadow:0 5px 0 #C98A00; }
+.card.done .c-who, .vsRow .card + .card.done .c-who { background:#C98A00; }
+.partBtn { border-color:#2E86DE; color:#1F64AD; box-shadow:0 4px 0 #1F64AD; }
+.partBtn.done { box-shadow:0 4px 0 #C98A00; }
+
+/* 大きい ボタン＝立体。だいだい＝すすむ（こい 字）・あお＝もうひとつの こたえ・はい色＝やめる */
+.bigBtn { background:#2E86DE; box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18), 0 4px 0 rgba(60,40,10,0.18); }
+.bigBtn:active { box-shadow:inset 0 -2px 0 rgba(0,0,0,0.18), 0 1px 0 rgba(60,40,10,0.18); }
+.bigBtn.orange { background:#FF9F1A; color:#4A2A00; box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18), 0 4px 0 rgba(60,40,10,0.18); }
+.bigBtn.gray { background:#8F9AA5; box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18), 0 4px 0 rgba(60,40,10,0.18); }
+.miniBtn { border:3px solid #D3C8B4; color:#6F665D; font-weight:bold; box-shadow:0 3px 0 #D3C8B4; }
+/* むしずかんの 入口＝子が 楽しみに 押す ボタン（みどりの 立体） */
+#btnZukanW, #btnZukanN { border:0; background:#34B36A; color:#fff; font-size:20px; padding:12px 26px 15px; border-radius:999px; box-shadow:inset 0 -5px 0 rgba(0,0,0,0.18), 0 3px 0 rgba(60,40,10,0.18); }
+.w-title { color:#1F64AD; text-shadow:0 3px 0 #fff; margin-bottom:10px; }
+.w-msg { margin-bottom:18px; }
+/* おかえりの 画面の 絵（いえ）＝字が 読めなくても「かえって きた 画面」と 分かる */
+.w-hero svg { display:block; width:160px; height:110px; margin:0 auto 2px; }
+
+/* チャンネルの 札＝6色を じゅんばんに（なまえの 字で えらぶ。色は 見分けの 手がかり） */
+.chBtn, .chBtn.alt { background:#2E86DE; box-shadow:inset 0 -5px 0 rgba(0,0,0,0.2), 0 3px 0 rgba(60,40,10,0.18); }
+.chBtn:active, .chBtn.alt:active { box-shadow:inset 0 -2px 0 rgba(0,0,0,0.2), 0 1px 0 rgba(60,40,10,0.18); }
+#vidPickBtns .chBtn:nth-child(6n+2) { background:#34B36A; }
+#vidPickBtns .chBtn:nth-child(6n+3) { background:#9B6CE3; }
+#vidPickBtns .chBtn:nth-child(6n+4) { background:#F0668F; }
+#vidPickBtns .chBtn:nth-child(6n+5) { background:#1FA8A0; }
+#vidPickBtns .chBtn:nth-child(6n+6) { background:#F08A24; }
+.v-title { color:#1F64AD; }
+.v-remain { color:#1F64AD; }
+
+/* スタンプ と ずかん */
+.stampCard { border-color:#E69F00; box-shadow:0 5px 0 #C98A00; background:#FFFDF7; }
+.stSlot.got { box-shadow:0 3px 0 #C98A00; }
+.zkCat { border-color:#8F9AA5; background:#8F9AA5; color:#fff; box-shadow:inset 0 -4px 0 rgba(0,0,0,0.18); }
+.zkCat.cur { border-color:#2a2420; background:#2E86DE; }
+.zkSlot { border-color:#D3C8B4; background:#F1ECE0; }
+.zkSlot.got { border-color:#E69F00; background:#FFFDF7; box-shadow:0 3px 0 #C98A00; }
+.zkSlot.got.all { border-color:#2E86DE; background:#E4F1FF; box-shadow:0 3px 0 #1F64AD; }
+#ovBug .bugTxt h1 { background:#FFD33D; color:#4A3A00; border-radius:14px; padding:6px 16px; }
+
+/* かさねる 画面（はなまる・たしかめ）＝紙の 色 */
+.ov { background:rgba(255,246,220,0.98); }
+.ov-inner h1 { color:#D55E00; }
+.floatTx { color:#1F64AD; }
 </style>
 </head>
 <body>
@@ -533,6 +618,7 @@ body.bigvid .miniBtn { background:#333; color:#eee; border-color:#777; font-size
     <div class="hd-date" id="hdDateW"></div>
   </div>
   <div class="w-center fitHost"><div class="fitBox" id="fitWelcome">
+    <div class="w-hero"><svg viewBox="0 0 160 110" aria-hidden="true"><circle cx="128" cy="26" r="15" fill="#FFD33D"/><path d="M80 12L24 58h14v42h84V58h14z" fill="#FFFDF7" stroke="#2a2420" stroke-width="5" stroke-linejoin="round"/><path d="M80 12L24 58h112z" fill="#F0623A" stroke="#2a2420" stroke-width="5" stroke-linejoin="round"/><rect x="68" y="66" width="24" height="34" rx="4" fill="#FF9F1A" stroke="#2a2420" stroke-width="5"/><circle cx="86" cy="84" r="2.5" fill="#2a2420"/><rect x="100" y="66" width="16" height="16" rx="3" fill="#56B4E9" stroke="#2a2420" stroke-width="4"/><rect x="44" y="66" width="16" height="16" rx="3" fill="#56B4E9" stroke="#2a2420" stroke-width="4"/></svg></div>
     <div class="w-title">おかえりなさい！</div>
     <div class="w-msg" id="welcomeMsg">じゅんびが できたら おしてね</div>
     <div class="w-choice">
@@ -1216,7 +1302,7 @@ var pvSnap = null;
      ①端末に保存済みの設定を、このファイルの DEFAULT_SETTINGS で上書きする
      ②端末が古いファイルを持っていたら、新しいものを取り直させる（下の checkUpdate）
    （タスクのチェック状況・終わり時刻の記録・スタンプは上書きされない） */
-var APP_VERSION = 46;
+var APP_VERSION = 47;
 
 /* ここから下の1行（VIDEO_LISTS）は、毎朝GitHubの自動更新が書き換える。
    上の APP_VERSION と隣り合っていると、版数を上げたときに
