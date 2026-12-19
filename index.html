@@ -586,9 +586,87 @@ body {
 .ov { background:rgba(255,246,220,0.98); }
 .ov-inner h1 { color:#D55E00; }
 .floatTx { color:#1F64AD; }
+/* ===== KUBOOT の おおい（D12）＝ひらいた ときに 古い 版の 画面を 見せない。紙と 同じ 色。8秒で 自分で 消える（台本が 動かなくても 遊べる）。入れかえ中（ku-boot-upd）だけ 消えずに 進みぐあいを 出す ===== */
+.ku-boot{position:fixed; left:0; top:0; right:0; bottom:0; z-index:2147483000; background-color:#FFF4D9; color:#6F665D;
+  display:-webkit-box; display:-webkit-flex; display:flex; -webkit-box-orient:vertical; -webkit-flex-direction:column; flex-direction:column; -webkit-box-align:center; -webkit-align-items:center; align-items:center; -webkit-box-pack:center; -webkit-justify-content:center; justify-content:center;
+  -webkit-animation:ku-boot-off 0s linear 8s 1 forwards; animation:ku-boot-off 0s linear 8s 1 forwards;}
+.ku-boot.ku-boot-upd{-webkit-animation:none; animation:none; visibility:visible;}
+.ku-boot-msg{font-size:1.25rem; font-weight:bold; min-height:1.6em;}
+.ku-boot-bar{display:none; width:50%; height:18px; margin-top:16px; border-radius:9px; background:#E4DCCD; overflow:hidden;}
+.ku-boot-upd .ku-boot-bar{display:block;}
+.ku-boot-bar span{display:block; width:4%; height:100%; border-radius:9px; background:#2E86DE;}
+@-webkit-keyframes ku-boot-off{to{visibility:hidden;}}
+@keyframes ku-boot-off{to{visibility:hidden;}}
 </style>
 </head>
 <body>
+<div id="ku-boot" class="ku-boot"><div id="ku-boot-msg" class="ku-boot-msg"></div><div class="ku-boot-bar"><span id="ku-boot-fill"></span></div></div>
+<script>
+/* ===== KUBOOT＝ひらいた ときに 古い 版の 画面を 見せない（2026-12-20・D12）=====
+   しくみ＝端末に しまった 古い 版が まず 出て、あとから 新しい 版へ 入れかわる。そこで 画面の 一番 上に
+   紙と 同じ 色の おおい（id="ku-boot"・body の 最初に 置く）を かけて おき、版を たしかめてから 外す。
+     KU.bootOk()        版は 新しい（または 通信が ない）＝おおいを 外す
+     KU.bootGo(v, key)  新しい 版 v が ある＝おおいの まま 入れかえる。しまう しくみ（appcache）が
+                        とちゅう なら 終わるのを 待って 同じ アドレスで 開きなおす（とちゅうで よそへ 移ると
+                        しまいなおしが 止まり、次も 古い 版が 出る）。それ以外は ./?v=v へ 移る。
+                        30秒 以内に 同じ v で 2回 目なら くりかえさずに 外す（key＝記録の 名前）。
+   この 台本は 読まれた ときに 自分で 始まる（3秒 決まらなければ 外す・CSS でも 8秒で 消える）。
+   古い 書き方だけ（var と function）・全部 try で かこむ＝失敗しても 遊びは 止まらない。
+   KIDUI を 使わない アプリ（おかえりクエスト・つよくなるオセロ）は この かたまりを そのまま 写す。 */
+(function (global) {
+  'use strict';
+  var doc = global.document, KU = global.KU || (global.KU = {});
+  var st = { going: 0, t: null, tGo: null, tMsg: null };
+  function byId(id) { try { return doc.getElementById(id); } catch (e) { return null; } }
+  function msg(s) { var m = byId('ku-boot-msg'); if (m) { m.textContent = s; } }
+  function fill(p) { var f = byId('ku-boot-fill'); if (f) { f.style.width = Math.max(4, Math.min(100, Math.round(p * 100))) + '%'; } }
+  function hide() {
+    var c = byId('ku-boot');
+    if (st.t) { global.clearTimeout(st.t); st.t = null; }
+    if (c) { c.style.display = 'none'; }
+  }
+  function showUpd() {
+    var c = byId('ku-boot');
+    if (!c) { return; }
+    c.className = 'ku-boot ku-boot-upd'; c.style.display = '';
+    msg('あたらしく なるよ'); fill(0);
+  }
+  function jump(v) {
+    try { global.location.replace('./?v=' + v); } catch (e) { st.going = 0; hide(); }
+  }
+  function acStatus() { try { return global.applicationCache ? global.applicationCache.status : -1; } catch (e) { return -1; } }
+  KU.bootOk = function () { if (st.going) { return; } hide(); };
+  KU.bootGo = function (v, key) {
+    var now = (new Date()).getTime(), last = null, part, s;
+    try {
+      if (st.going) { return; }
+      try { last = global.sessionStorage.getItem(key); } catch (e1) { last = null; }
+      if (last) { part = String(last).split(':'); if (part[0] === String(v) && (now - parseInt(part[1], 10)) < 30000) { hide(); return; } }
+      try { global.sessionStorage.setItem(key, v + ':' + now); } catch (e2) { /* 無くても 進む */ }
+      st.going = v; showUpd();
+      s = acStatus();
+      if (s === 4) { try { global.applicationCache.swapCache(); } catch (e3) { /* つぎに */ } global.location.reload(); return; }
+      if (s === 2 || s === 3) { st.tGo = global.setTimeout(function () { jump(v); }, 120000); return; }
+      jump(v);
+    } catch (e) { st.going = 0; hide(); }
+  };
+  KU.bootState = function () { return { going: st.going, shown: !!(byId('ku-boot') && byId('ku-boot').style.display !== 'none') }; };
+  try {
+    st.t = global.setTimeout(function () { st.t = null; if (!st.going) { hide(); } }, 3000);
+    st.tMsg = global.setTimeout(function () { if (!st.going && st.t) { msg('じゅんび しているよ'); } }, 1000);
+    if (global.applicationCache && global.applicationCache.addEventListener) {
+      var ac = global.applicationCache;
+      var fallback = function () { if (st.going) { if (st.tGo) { global.clearTimeout(st.tGo); } jump(st.going); } };
+      ac.addEventListener('progress', function (ev) { if (st.going && ev && ev.total) { fill(ev.loaded / ev.total); } }, false);
+      ac.addEventListener('updateready', function () { if (!st.going) { return; } try { ac.swapCache(); } catch (e) { /* 2回目 */ } global.location.reload(); }, false);
+      ac.addEventListener('noupdate', fallback, false);
+      ac.addEventListener('cached', fallback, false);
+      ac.addEventListener('error', fallback, false);
+      ac.addEventListener('obsolete', fallback, false);
+    }
+  } catch (e) { hide(); }
+})(window);
+</script>
 
 <button id="btnGear">おとなのひと（ながおし）</button>
 
@@ -1302,7 +1380,7 @@ var pvSnap = null;
      ①端末に保存済みの設定を、このファイルの DEFAULT_SETTINGS で上書きする
      ②端末が古いファイルを持っていたら、新しいものを取り直させる（下の checkUpdate）
    （タスクのチェック状況・終わり時刻の記録・スタンプは上書きされない） */
-var APP_VERSION = 47;
+var APP_VERSION = 48;
 
 /* ここから下の1行（VIDEO_LISTS）は、毎朝GitHubの自動更新が書き換える。
    上の APP_VERSION と隣り合っていると、版数を上げたときに
@@ -1637,27 +1715,22 @@ function tidyUrl(){
   if (location.search.indexOf('v=') < 0) return;
   try { history.replaceState(null, '', location.pathname); } catch(e){}
 }
+function bootOk(){ try { if (window.KU && KU.bootOk) KU.bootOk(); } catch(e){} }
 function checkUpdate(){
+  /* 新しい版＝おおい（ku-boot）を かけたまま「?v=新しい数字」へ回り道する（v48）。
+     30秒の くりかえし止めは KU.bootGo が持つ。古い版でなければ おおいを外す。 */
   var x;
-  if (!window.XMLHttpRequest) return;
-  try { x = new XMLHttpRequest(); } catch(e){ return; }
-  try { x.open('GET', 'version.txt?t=' + (new Date()).getTime(), true); } catch(e){ return; }
+  if (!window.XMLHttpRequest) { bootOk(); return; }
+  try { x = new XMLHttpRequest(); } catch(e){ bootOk(); return; }
+  try { x.open('GET', 'version.txt?t=' + (new Date()).getTime(), true); } catch(e){ bootOk(); return; }
   x.onreadystatechange = function(){
-    if (x.readyState !== 4 || x.status !== 200) return;
+    if (x.readyState !== 4) return;
+    if (x.status !== 200) { bootOk(); return; }
     var v = parseInt(String(x.responseText).replace(/[^0-9]/g, ''), 10);
-    var now = (new Date()).getTime(), last = null, part;
-    if (!(v > APP_VERSION)) return;
-    /* 直前30秒に同じ行き先へ移っていたら止める（万一の堂々めぐり防止）。
-       時刻で判定するので、あとで開き直したときの正しい更新までは止めない。 */
-    try { last = sessionStorage.getItem(UPD_KEY); } catch(e){}
-    if (last) {
-      part = String(last).split(':');
-      if (part[0] === String(v) && (now - parseInt(part[1], 10)) < 30000) return;
-    }
-    try { sessionStorage.setItem(UPD_KEY, v + ':' + now); } catch(e){}
-    location.replace('./?v=' + v);
+    if (!(v > APP_VERSION) || !window.KU || !KU.bootGo) { bootOk(); return; }
+    KU.bootGo(v, UPD_KEY);
   };
-  try { x.send(); } catch(e){}
+  try { x.send(); } catch(e){ bootOk(); }
 }
 
 function save(){
