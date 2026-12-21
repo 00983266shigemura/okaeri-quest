@@ -1380,7 +1380,7 @@ var pvSnap = null;
      ①端末に保存済みの設定を、このファイルの DEFAULT_SETTINGS で上書きする
      ②端末が古いファイルを持っていたら、新しいものを取り直させる（下の checkUpdate）
    （タスクのチェック状況・終わり時刻の記録・スタンプは上書きされない） */
-var APP_VERSION = 48;
+var APP_VERSION = 49;
 
 /* ここから下の1行（VIDEO_LISTS）は、毎朝GitHubの自動更新が書き換える。
    上の APP_VERSION と隣り合っていると、版数を上げたときに
@@ -2066,6 +2066,8 @@ function ensureToday(){
   /* v27までの「きょう」には、むしずかんの入れ物が無いので、ここで足す */
   if (state.today.newBug === undefined) { state.today.newBug = null; save(); }
   if (state.today.bugShown === undefined) { state.today.bugShown = false; save(); }
+  /* v48で おやすみクエストを おえた日（できました／ねるまえタイムの とちゅう）に 版が 上がったら、ここで 渡す（v49） */
+  if ((state.today.phase === 'celeb2' || state.today.phase === 'video2') && state.lastStampDate !== state.today.date) giveDayRewards();
   /* v30までの「きょう」には パパのぶんと しょうはいの入れ物が無いので、ここで足す
      （作り直さない＝その日に すでに進めたチェックを 消さないため） */
   if (!state.today.pMorning) { state.today.pMorning = []; save(); }
@@ -3279,6 +3281,7 @@ function celeb1Contents(){
 function completeAfter(){
   if (state.today.phase !== 'after') return;
   state.today.phase = 'celeb2';
+  giveDayRewards();
   save();
   render();
 }
@@ -3694,9 +3697,11 @@ function render(){
     }
   } else if (ph === 'stamp') {
     showScreen('scrStamp');
-    var isNew = awardStampIfNeeded();
-    /* きょうの虫は、スタンプの画面に入った時点で決める（見せるのは次のずかんの画面） */
-    if (!state.today.newBug) { state.today.newBug = awardBugIfNeeded(); save(); }
+    /* スタンプと虫は おやすみクエストを おえた ときに 渡してある（v49）。ここは 見せるだけ。
+       渡しそびれた日の 受け皿として giveDayRewards も 呼ぶ（同じ日に 2つは 渡らない） */
+    giveDayRewards();
+    var isNew = state.today.stampFresh === true;
+    if (isNew) { state.today.stampFresh = false; save(); }
     buildStampCard(isNew);
     if (isNew) sndSmallFanfare();
   } else if (ph === 'zukan') {
@@ -3758,6 +3763,16 @@ function drawNight(){
 /* ---------- スタンプ（毎日最後まで完了で1個・たまるとスペシャルごほうび） ---------- */
 function rewardName(){
   return state.settings.reward || 'スペシャルごほうび';
+}
+/* その日の スタンプと 虫を 渡す（v49）。
+   v48までは ねるまえタイムの どうがが おわって スタンプの画面に 入ったときに 渡していた。
+   どうがの とちゅうで ねて、つぎに 開いたのが よくあさだと「きょう」が 作り直され、その日の 分が 消えていた
+   （しげ指摘 2026-12-21「星のスタンプが たまらない」）。おやすみクエストを おえた 時点で 渡せば、
+   そのあと いつ 閉じても のこる。はなやかさ（ぽん・音）は これまでどおり スタンプの画面で 出す＝stampFresh。 */
+function giveDayRewards(){
+  if (awardStampIfNeeded()) state.today.stampFresh = true;
+  if (!state.today.newBug) state.today.newBug = awardBugIfNeeded();
+  save();
 }
 function awardStampIfNeeded(){
   if (state.lastStampDate === state.today.date) return false;

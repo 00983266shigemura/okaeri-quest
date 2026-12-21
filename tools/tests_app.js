@@ -1575,6 +1575,63 @@ step('T28 v46 チャンネルの追加', function(){
   render();
 });
 
+/* ============================================================
+   T29 スタンプが たまる（v49・しげ指摘「星のスタンプが たまらない」）
+   v48までは スタンプと虫を「ねるまえタイムの どうがが おわって スタンプの画面に 入ったとき」に
+   渡していた。どうがの とちゅうで ねて、つぎに 開いたのが よくあさ だと、その日の 分は 消えていた。
+   v49＝おやすみクエストを おえた ときに 渡す（画面の はなやかさは スタンプの画面で 出す）。
+   ============================================================ */
+step('T29', function(){
+  var keepDay = todayStr, z0, b;
+  FAKE_MIN = 19 * 60 + 30;
+  setDay(false, 'after');
+  z0 = state.zukan.length;
+  ANSWER = true;
+  tapAllSora('after', 'afterCards');
+  eq('T29-1 おやすみクエストを おえたら celeb2', state.today.phase, 'celeb2');
+  eq('T29-2 おえた ときに スタンプが 1つ 増える', state.stamps, 1);
+  ok('T29-3 おえた ときに 虫も 決まる', !!state.today.newBug && state.zukan.length === z0 + 1, state.today.newBug + '・' + state.zukan.length);
+  /* ねるまえタイムを はじめて、とちゅうで ねる → よくあさ 開く */
+  state.today.phase = 'video2';
+  state.today.endAt = Date.now() + 10 * 60000;
+  save();
+  todayStr = function(){ return '2026-09-17'; };
+  state = null; load(); ensureToday();
+  eq('T29-4 よくあさ 開いても スタンプは のこる', state.stamps, 1);
+  eq('T29-5 よくあさ 開いても 虫は のこる', state.zukan.length, z0 + 1);
+  todayStr = keepDay;
+  /* 同じ日に どうがを 見おわった ふつうの 流れ＝スタンプの画面で はなやかに 1回だけ */
+  setDay(false, 'after');
+  tapAllSora('after', 'afterCards');
+  state.today.phase = 'stamp';
+  render();
+  eq('T29-6 スタンプの画面でも 2つめは 増えない', state.stamps, 1);
+  b = $('stampCard');
+  ok('T29-7 スタンプの画面で きょうの 1つが ぽんと 出る', !!(b && b.childNodes[0] && b.childNodes[0].className.indexOf('pop') >= 0), b && b.childNodes[0] ? b.childNodes[0].className : '(なし)');
+  render();
+  ok('T29-8 開きなおしたら ぽんは もう 出ない', b.childNodes[0].className.indexOf('pop') < 0, b.childNodes[0].className);
+  /* 版が とちゅうで 上がった日（v48で おやすみクエストを おえて ねるまえタイムの 途中） */
+  setDay(false, 'video2');
+  state.lastStampDate = '';
+  state.today.doneAfter = allTrue(afterTaskList().length);
+  state.today.stampFresh = undefined;
+  ensureToday();
+  eq('T29-9 版が 上がった日も ねるまえタイムなら スタンプを 渡す', state.stamps, 1);
+  /* きょうを やりなおす＝きょうの 分を 1つ もどす（これまでと おなじ） */
+  setDay(false, 'after');
+  tapAllSora('after', 'afterCards');
+  window.confirm = function(){ return true; };
+  $('btnResetToday').click();
+  eq('T29-10 きょうを やりなおすと スタンプが もどる', state.stamps, 0);
+  /* おとなの「がめんを みる」は 記録を かえない */
+  setDay(false, 'after');
+  state.stamps = 3; save();
+  pvStart('celeb2'); pvStart('stamp'); pvEnd();
+  eq('T29-11 がめんを みるだけでは スタンプは かわらない', state.stamps, 3);
+  $('ovSettings').className = 'ov';
+  FAKE_MIN = 17 * 60;
+});
+
 /* ---- 結果 ---- */
 window.setTimeout = _setTimeout;
 (function(){
