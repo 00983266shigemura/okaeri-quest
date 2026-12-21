@@ -903,6 +903,10 @@ body {
 
     <h3>スタンプ</h3>
     <p class="note" id="stampInfo"></p>
+    <div class="row wrap" style="text-align:left;">
+      <button class="setBtn" id="btnStampMinus">スタンプを 1こ へらす</button>
+      <button class="setBtn" id="btnStampPlus">スタンプを 1こ ふやす</button>
+    </div>
 
     <h3>どうがの ようす（うまくいったか）</h3>
     <p class="note" id="vidLogBox"></p>
@@ -1380,7 +1384,7 @@ var pvSnap = null;
      ①端末に保存済みの設定を、このファイルの DEFAULT_SETTINGS で上書きする
      ②端末が古いファイルを持っていたら、新しいものを取り直させる（下の checkUpdate）
    （タスクのチェック状況・終わり時刻の記録・スタンプは上書きされない） */
-var APP_VERSION = 49;
+var APP_VERSION = 50;
 
 /* ここから下の1行（VIDEO_LISTS）は、毎朝GitHubの自動更新が書き換える。
    上の APP_VERSION と隣り合っていると、版数を上げたときに
@@ -4508,6 +4512,19 @@ $('btnClearHist').addEventListener('click', function(){
     openSettings();
   }
 }, false);
+/* スタンプの数を 1こずつ直す（v50・しげ依頼「管理画面からスタンプの数を修正（追加・削除）」）。
+   0こ〜目標の数 の間だけ動く。目標の数に届いたら、次の夜の ずかんの画面で スペシャルごほうびが出る。
+   きょうの分を渡したかの印（lastStampDate）は触らない＝数だけを直す。反対のボタンで戻せるので確認は出さない。 */
+function adjustStamps(d){
+  var goal = state.settings.stampGoal, n = state.stamps + d;
+  if (n < 0) n = 0;
+  if (n > goal) n = goal;
+  state.stamps = n;
+  save();
+  openSettings();
+}
+$('btnStampMinus').addEventListener('click', function(){ adjustStamps(-1); }, false);
+$('btnStampPlus').addEventListener('click', function(){ adjustStamps(1); }, false);
 $('btnClearStamp').addEventListener('click', function(){
   if (window.confirm('スタンプを全部消して0個からにします。いいですか？（獲得済みのスペシャルごほうびの回数は残ります）')) {
     state.stamps = 0;

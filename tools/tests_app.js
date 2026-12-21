@@ -1632,6 +1632,32 @@ step('T29', function(){
   FAKE_MIN = 17 * 60;
 });
 
+/* ============================================================
+   T30 おとなの画面で スタンプの数を 1こずつ 直す（v50・しげ依頼）
+   ============================================================ */
+step('T30', function(){
+  setDay(false, 'after');
+  state.stamps = 3; state.lastStampDate = 'X'; save();
+  openSettings();
+  ok('T30-1 ふやす・へらすの ボタンが ある', !!$('btnStampPlus') && !!$('btnStampMinus'), '');
+  $('btnStampPlus').click();
+  eq('T30-2 ふやすで 1こ 増える', state.stamps, 4);
+  ok('T30-3 画面の 数も 直る', $('stampInfo').textContent.indexOf('いま 4個') === 0, $('stampInfo').textContent);
+  $('btnStampMinus').click(); $('btnStampMinus').click();
+  eq('T30-4 へらすで 1こずつ 減る', state.stamps, 2);
+  eq('T30-5 きょうの 印は 触らない', state.lastStampDate, 'X');
+  var raw = JSON.parse(localStorage.getItem('okaeriQuest_v1'));
+  eq('T30-6 端末の 記録にも 残る', raw.stamps, 2);
+  state.stamps = 0; save();
+  $('btnStampMinus').click();
+  eq('T30-7 0こより 下には ならない', state.stamps, 0);
+  state.stamps = state.settings.stampGoal; save();
+  $('btnStampPlus').click();
+  eq('T30-8 目標の 数より 上には ならない', state.stamps, state.settings.stampGoal);
+  state.stamps = 0; state.lastStampDate = ''; save();
+  $('ovSettings').className = 'ov';
+});
+
 /* ---- 結果 ---- */
 window.setTimeout = _setTimeout;
 (function(){
